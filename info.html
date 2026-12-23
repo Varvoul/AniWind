@@ -7418,7 +7418,7 @@ img { max-width: 100%; height: auto; display: block; }
         return {
           user_id:         currentState.currentUser.id,
           show_id:         parseInt(currentState.id) || 0,
-          media_id:        `${currentState.source}-${currentState.id}`,
+          media_id:        mediaKeyOf(),
           media_type:      currentState.source !== 'tmdb' ? 'anime' : currentState.type,
           bookmark_status: statuses.join(','),
           updated_at:      new Date().toISOString()
@@ -7437,7 +7437,7 @@ img { max-width: 100%; height: auto; display: block; }
         return {
           user_id:                               currentState.currentUser.id,
           show_id:                               parseInt(currentState.id) || 0,
-          media_id:                              `${currentState.source}-${currentState.id}`,
+          media_id:                              mediaKeyOf(),
           media_type:                            isAnime ? 'anime' : currentState.type,
           bookmark_status:                       statuses.join(','),
           username:                              username,
@@ -7482,12 +7482,11 @@ img { max-width: 100%; height: auto; display: block; }
       async function fetchUserBookmarks() {
         if (!currentState.currentUser || !currentState.id) return;
         try {
-          const _mid = `${currentState.source}-${currentState.id}`;
+          const _mid = mediaKeyOf();   // t267: source+type-qualified identity (tmdb-tv-650/tmdb-movie-550/jikan-30)
           const { data, error } = await window.supabaseClient
             .from('user_bookmarks')
             .select('bookmark_status, id')
             .eq('user_id', currentState.currentUser.id)
-            .eq('show_id', parseInt(currentState.id))
             .eq('media_id', _mid)
             .maybeSingle();
 
@@ -7512,7 +7511,7 @@ img { max-width: 100%; height: auto; display: block; }
       async function _upsert(supa, payload) {
         const { data, error } = await supa
           .from('user_bookmarks')
-          .upsert(payload, { onConflict: 'user_id,show_id' })
+          .upsert(payload, { onConflict: 'user_id,media_id' })
           .select('id')
           .maybeSingle();
         return { data, error };
@@ -7535,7 +7534,7 @@ img { max-width: 100%; height: auto; display: block; }
             }
             // Broadcast removal to other tabs (same key convention as save)
             try {
-              const _mid = `${currentState.source}-${currentState.id}`;
+              const _mid = mediaKeyOf();
               localStorage.setItem(`bk_sync_${currentState.currentUser.id}_${_mid}`,
                 JSON.stringify({ statuses: [], ts: Date.now() }));
             } catch(e) {}
@@ -7565,7 +7564,7 @@ img { max-width: 100%; height: auto; display: block; }
 
           // Cross-tab sync via localStorage
           try {
-            const _mid = `${currentState.source}-${currentState.id}`;
+            const _mid = mediaKeyOf();
             localStorage.setItem(`bk_sync_${currentState.currentUser.id}_${_mid}`,
               JSON.stringify({ statuses: currentState.selectedStatuses, ts: Date.now() }));
           } catch(e) {}
@@ -7584,7 +7583,7 @@ img { max-width: 100%; height: auto; display: block; }
             .from('user_bookmarks')
             .delete()
             .eq('user_id', currentState.currentUser.id)
-            .eq('show_id', parseInt(currentState.id));
+            .eq('media_id', mediaKeyOf());   // t267: media-scoped delete — was show_id-only (cross-source erase bug)
           if (error) throw error;
           currentState.selectedStatuses = [];
           currentState.bookmarkRowId = null;
@@ -7592,7 +7591,7 @@ img { max-width: 100%; height: auto; display: block; }
           showBookmarkToast([]);
           // Broadcast removal to other open tabs of the same show
           try {
-            const _mid = `${currentState.source}-${currentState.id}`;
+            const _mid = mediaKeyOf();
             localStorage.setItem(`bk_sync_${currentState.currentUser.id}_${_mid}`,
               JSON.stringify({ statuses: [], ts: Date.now() }));
           } catch(e) {}
@@ -7755,7 +7754,7 @@ img { max-width: 100%; height: auto; display: block; }
       window.addEventListener('storage', (e) => {
         if (!e.key || !e.key.startsWith('bk_sync_')) return;
         if (!currentState.currentUser) return;
-        const expectedPrefix = `bk_sync_${currentState.currentUser.id}_${currentState.source}-${currentState.id}`;
+        const expectedPrefix = `bk_sync_${currentState.currentUser.id}_${mediaKeyOf()}`;
         if (e.key !== expectedPrefix) return;
         try {
           const { statuses } = JSON.parse(e.newValue || '{}');
