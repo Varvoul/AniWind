@@ -6634,8 +6634,16 @@ titleEl.style.color = '#ffffff';
         }
 
         // ResizeObserver: re-layout when container itself resizes (sidebar reflow, font load)
+        // t265: callback deferred to rAF — mutating layout inside the observer
+        // callback is what triggers Chrome's "ResizeObserver loop completed
+        // with undelivered notifications" console error on live loads.
         if ('ResizeObserver' in window) {
-          const ro = new ResizeObserver(() => layoutShelf());
+          let roPending = false;
+          const ro = new ResizeObserver(() => {
+            if (roPending) return;
+            roPending = true;
+            requestAnimationFrame(() => { roPending = false; layoutShelf(); });
+          });
           ro.observe(container);
         }
       })();
@@ -7158,11 +7166,18 @@ titleEl.style.color = '#ffffff';
         }
         // Belt-and-suspenders: recompute column width whenever the container's
         // actual box size changes (sidebar/font/image reflows, not just window resize)
+        // t265: rAF-deferred like the shelf observer above (same RO-loop guard)
         if (grid && 'ResizeObserver' in window) {
+          let roPending = false;
           const ro = new ResizeObserver(() => {
-            if (grid.classList.contains('nr-horizontal')) nrLayoutColumns();
-            if (grid.classList.contains('nr-vertical-3row')) nrLayoutVertical();
-            updateEdgeState();
+            if (roPending) return;
+            roPending = true;
+            requestAnimationFrame(() => {
+              roPending = false;
+              if (grid.classList.contains('nr-horizontal')) nrLayoutColumns();
+              if (grid.classList.contains('nr-vertical-3row')) nrLayoutVertical();
+              updateEdgeState();
+            });
           });
           ro.observe(grid);
         }

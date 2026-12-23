@@ -9,6 +9,14 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_gfCCFMcqyR3fWo0cbUfVqg_OrzqCeBu';
   const supabase          = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  // t265: Chrome fires the benign "ResizeObserver loop completed with
+  // undelivered notifications" console error whenever an observer callback
+  // mutates layout in the same frame. It carries no data impact - suppress
+  // it so the console stays clean on live loads.
+  window.addEventListener('error', (e) => {
+    if (e && e.message && /ResizeObserver loop/i.test(e.message)) e.preventDefault();
+  });
+
   // ── Neon (AniUmi-Neon) homepage data ──────────────────────────────────
   // Backs hero slider / top airing / new releases / new on Ruri /
   // upcoming shows / recently completed / trending / most favourite /
@@ -692,6 +700,28 @@
       transition:background .15s,color .15s;
     }
     .profile-dd-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+
+    /* ═══ t265: MID-DESKTOP HEADER FIT ═══
+       Live report: at 1280x800 and 1440x900 the 9-item desktop nav pushed
+       the search bar and the Sign In button off the right edge. Fix =
+       tighter mid-desktop spacing (logo / nav / search) instead of hiding
+       navigation; the socials row only yields below 1441px where the row
+       genuinely cannot fit. Wide screens (>1680px) are untouched. */
+    @media(min-width:901px) and (max-width:1680px){
+      .site-header{gap:6px;padding:0 14px;}
+      .site-header .header-logo img{width:clamp(92px,9.5vw,148px);max-height:52px;}
+      .site-header .main-nav{gap:0;min-width:0;}
+      .site-header .nav-link-item,.site-header .nav-dd-label{padding:7px 7px;font-size:0.76rem;}
+      .site-header .nav-link-item .fa-solid,.site-header .nav-dd-label .fa-solid{margin-right:5px;}
+      .site-header .header-search-wrap{flex:1 1 230px;min-width:185px;max-width:560px;margin-left:6px;}
+    }
+    @media(min-width:901px) and (max-width:1440px){
+      .site-header .header-socials{display:none;}
+    }
+    @media(min-width:901px) and (max-width:1280px){
+      .site-header .nav-link-item,.site-header .nav-dd-label{padding:7px 5px;}
+      .site-header .search-kbd-badge{display:none;}
+    }
 
     /* ── HAMBURGER ── */
     .hamburger-btn{
