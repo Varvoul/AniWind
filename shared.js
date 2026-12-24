@@ -214,8 +214,8 @@
   // storms). Uploads + collection listing go through server-side Vercel
   // endpoints so NO storage credentials reach the browser.
   const AVATAR_CDN_HOST   = 'qencode-cdn.bionmovies47.workers.dev';
-  const AVATAR_UPLOAD_URL = '/api/avatar-upload';
-  const AVATAR_LIST_URL   = '/api/avatar-collection';
+  const AVATAR_UPLOAD_URL = 'https://qencode-cdn.bionmovies47.workers.dev/upload';
+  const AVATAR_LIST_URL   = 'https://qencode-cdn.bionmovies47.workers.dev/collection';
 
   // Landscape images for the MOBILE auth modal carousel (crossfade every 3s).
   // Desktop keeps its static left-column image — these are mobile-only.
@@ -4138,7 +4138,7 @@
     });
 
     // Upload from device — unique path per user, PERMANENT public URL.
-    // t268: the upload goes through /api/avatar-upload (server-side Qencode
+    // t268: the upload goes through the qencode-cdn worker /upload (Qencode
     // credentials); the browser never touches storage keys directly.
     document.getElementById('avatarFileInput')?.addEventListener('change', async function () {
       const file = this.files[0];
