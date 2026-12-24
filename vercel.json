@@ -37,6 +37,10 @@
   ],
   "rewrites": [
     {
+      "source": "/update-password",
+      "destination": "/update-password.html"
+    },
+    {
       "source": "/api/animethemes/:path*",
       "destination": "/api/tmdb-proxy?at_path=:path*"
     },
