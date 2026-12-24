@@ -28,6 +28,7 @@
         if (!cfg.url || !cfg.anonKey) throw new Error('incomplete config payload');
         SUPABASE_URL      = cfg.url;
         SUPABASE_ANON_KEY = cfg.anonKey;
+        if (cfg.hcaptchaSitekey) hcaptchaSitekey = cfg.hcaptchaSitekey; // t270
         supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         window.supabaseClient = supabase; // t269: publish the real client
         return true;
@@ -44,6 +45,21 @@
   // code (info.html auth init) can await the client instead of assuming
   // it already exists.
   window.__supabaseReady = loadSupabaseClient();
+
+  // t270: hCaptcha api.js must only load AFTER the runtime sitekey is set
+  // on every .h-captcha div — api.js auto-renders on script load, so the
+  // data-sitekey attributes must be final before it executes. If the
+  // config endpoint failed, the bundled fallback sitekey is used.
+  function bootHcaptcha() {
+    document.querySelectorAll('.h-captcha').forEach((el) => {
+      if (hcaptchaSitekey) el.setAttribute('data-sitekey', hcaptchaSitekey);
+    });
+    if (document.querySelector('script[src*="hcaptcha"]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://js.hcaptcha.com/1/api.js';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
 
   // t265: Chrome fires the benign "ResizeObserver loop completed with
   // undelivered notifications" console error whenever an observer callback
@@ -228,15 +244,16 @@
   // NOTE: Frieren.jpeg lives inside the `profile_ava/` folder of the Aniumi bucket,
   // not at the bucket root.  Verified publicly accessible (HTTP 200, 80KB JPEG).
   const DEFAULT_AVATAR    = 'https://uhjucwqiadymmogmwkxc.supabase.co/storage/v1/object/public/Aniumi/profile_ava/Frieren.jpeg';
-  // t268: hCaptcha sitekey (client-side, public by design). NOTE: the
-  // ES_-prefixed value the owner supplied is a hCaptcha SECRET (verified
-  // via siteverify), not a sitekey — secrets never go in client code and
-  // are rejected by GitHub push protection. The 2nd account's captcha
-  // secret is configured in the Supabase dashboard; this sitekey renders
-  // the widget, and hCaptcha's siteverify validates tokens against all
-  // sitekeys of the same account when called without a sitekey param
-  // (which is how Supabase GoTrue verifies).
-  const HCAPTCHA_SITEKEY  = '2dd853ec-9482-4bf6-b2e6-f5f478d0bf86';
+  // t270: hCaptcha sitekey. The sitekey is the widget's PUBLIC identifier
+  // (same class of value as the publishable key) and is now served
+  // SERVER-SIDE via /api/supabase-config (Vercel env HCAPTCHA_SITEKEY) so
+  // the value is not baked into this public bundle; the constant below is
+  // only a resilience fallback for the case where the config endpoint is
+  // down. The hCaptcha SECRET is a real credential and lives ONLY in the
+  // Supabase auth config (dashboard) — it never enters this repo, the JS
+  // bundle, or any browser request. Supabase GoTrue verifies tokens with
+  // it server-side; nothing client-side can read it.
+  const HCAPTCHA_SITEKEY  = 'c15829b2-c476-46fc-8e64-1b30d5c0c75c';
   const SESSION_MAX_AGE   = 30 * 24 * 60 * 60 * 1000; // 1 month in ms
   // t268: avatars (device uploads + Google-copied + collection picks) now
   // live on Qencode media storage and are served through the qencode-cdn
@@ -264,6 +281,7 @@
   let currentSearchMode   = 'non-anime';
   let currentUser         = null;
   let hcaptchaToken       = '';
+  let hcaptchaSitekey     = HCAPTCHA_SITEKEY; // t270: runtime value from the server config
   let cachedGeo           = null;   // { ip, country, country_code, state, city, timezone }
 
   /* ═══════════════════════════════════════════════════════════
@@ -1820,6 +1838,14 @@
               <span class="big">📧</span>
               Check your inbox! We've sent a password reset link to your email.
             </div>
+
+            <!-- 2. hCaptcha (t270) — Supabase captcha protection also covers
+                 the /recover endpoint, so a solved-captcha token is required
+                 before the Reset Password button (responsive via .cf-wrap) -->
+            <div class="cf-wrap">
+              <div class="h-captcha" data-sitekey="${HCAPTCHA_SITEKEY}" data-theme="dark" data-callback="onHcaptchaSuccess" data-expired-callback="onHcaptchaExpired" data-error-callback="onHcaptchaError"></div>
+            </div>
+
             <button class="btn-primary-full" id="btnReset">Reset Password</button>
             <div class="auth-switch"><button class="auth-switch-btn" id="backLogin">← Back to Sign In</button></div>
           </div>
@@ -1856,13 +1882,10 @@
     document.body.insertAdjacentHTML('beforeend', FOOTER);
     document.body.insertAdjacentHTML('beforeend', AUTH_MODAL);
 
-    // Load hCaptcha script
-    if (!document.querySelector('script[src*="hcaptcha"]')) {
-      const s = document.createElement('script');
-      s.src = 'https://js.hcaptcha.com/1/api.js';
-      s.async = true; s.defer = true;
-      document.head.appendChild(s);
-    }
+    // t270: hCaptcha boots only after the runtime config resolves, so every
+    // widget (login / sign-up / forgot-password) renders with the
+    // server-supplied sitekey instead of a value baked into this bundle.
+    window.__supabaseReady.then(() => bootHcaptcha());
 
     initHeader();
     initSearch();
@@ -4113,15 +4136,46 @@
       errEl.textContent = '';
       document.getElementById('resetOk').style.display = 'none';
       if (!email) { errEl.textContent = 'Please enter your email.'; return; }
+      if (!hcaptchaToken) {
+        errEl.textContent = 'Please complete the captcha verification before resetting.';
+        document.getElementById('slideForgot')?.querySelector('.cf-wrap')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
 
       const btn = document.getElementById('btnReset');
       btn.disabled = true; btn.textContent = 'Sending…';
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/update-password`
-      });
-      btn.disabled = false; btn.textContent = 'Reset Password';
-      if (error) errEl.textContent = error.message;
-      else document.getElementById('resetOk').style.display = 'block';
+      try {
+        // t270: Supabase captcha protection covers the /recover endpoint
+        // too — the solved-captcha token must be sent or the request is
+        // rejected with captcha_failed (the form silently 400'd before).
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/update-password`,
+          captchaToken: hcaptchaToken
+        });
+        if (error) {
+          const msg = (error.message || '').toLowerCase();
+          if (msg.includes('captcha') || (error.code || '').includes('captcha')) {
+            errEl.textContent = 'Captcha verification failed. Please solve it again.';
+            document.getElementById('slideForgot')?.querySelector('.cf-wrap')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            errEl.textContent = error.message;
+          }
+        } else {
+          document.getElementById('resetOk').style.display = 'block';
+        }
+      } catch { errEl.textContent = 'An error occurred. Try again.'; }
+      finally {
+        btn.disabled = false; btn.textContent = 'Reset Password';
+        const _hadErr = !!errEl.textContent;
+        resetHCaptcha();
+        // hCaptcha tokens are single-use: any failed submit consumed the
+        // token and the widget was just reset — say so plainly.
+        if (_hadErr && errEl.textContent) {
+          errEl.textContent += ' For security the captcha was reset — please verify it again below.';
+        }
+      }
     });
   }
 

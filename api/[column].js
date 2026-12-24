@@ -263,7 +263,12 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Supabase config not set' });
     }
     res.setHeader('Cache-Control', 'no-store, max-age=0');
-    return res.status(200).json({ url, anonKey });
+    // t270: the hCaptcha SITEKEY is served from the server env too (public
+    // widget identifier — same class as the publishable key). The hCaptcha
+    // SECRET is NOT here and never will be: it lives only in the Supabase
+    // auth config, which GoTrue uses server-side during verification.
+    const hcaptchaSitekey = process.env.HCAPTCHA_SITEKEY || null;
+    return res.status(200).json({ url, anonKey, hcaptchaSitekey });
   }
 
   try {
