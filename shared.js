@@ -1898,7 +1898,9 @@
         if (currentUser) localStorage.setItem('aniumi_last_activity', Date.now().toString());
       }, { passive: true });
     });
-    updateUserUI();
+    // t269: initial header render — runs as soon as the runtime-fetched
+    // client exists (the INITIAL_SESSION auth event refreshes it again).
+    window.__supabaseReady.then((ok) => { if (ok) updateUserUI(); });
   });
 
   /* ═══════════════════════════════════════════════════════════
