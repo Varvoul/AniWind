@@ -24,7 +24,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed — use POST' });
   }
 
-  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://uhjucwqiadymmogmwkxc.supabase.co';
+  // t268: user data moved to the 2nd Supabase account (Shin). The env var is
+  // the source of truth; the fallback matches it.
+  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://egschnqjjujcbxeuniop.supabase.co';
   const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SERVICE_ROLE_KEY) {
     console.error('[profile-lookup] SUPABASE_SERVICE_ROLE_KEY env var is not set');

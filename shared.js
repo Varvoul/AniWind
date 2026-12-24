@@ -5,8 +5,13 @@
   /* ═══════════════════════════════════════════════════════════
      CONSTANTS
   ═══════════════════════════════════════════════════════════ */
-  const SUPABASE_URL      = 'https://uhjucwqiadymmogmwkxc.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_gfCCFMcqyR3fWo0cbUfVqg_OrzqCeBu';
+  // t268: user auth + bookmarks now live on the 2nd Supabase account
+  // (project 'Shin', egschnqjjujcbxeuniop). Site CONTENT (anime_data /
+  // anikoto_data / Neon) stays on the original accounts — only the auth
+  // client changed here. The publishable key is Supabase's client-safe
+  // key by design (no secrets in frontend files).
+  const SUPABASE_URL      = 'https://egschnqjjujcbxeuniop.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_lTVG-pZziF8uF-pA2BoYhQ_S4fM3z2H';
   const supabase          = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // t265: Chrome fires the benign "ResizeObserver loop completed with
@@ -192,12 +197,25 @@
   // NOTE: Frieren.jpeg lives inside the `profile_ava/` folder of the Aniumi bucket,
   // not at the bucket root.  Verified publicly accessible (HTTP 200, 80KB JPEG).
   const DEFAULT_AVATAR    = 'https://uhjucwqiadymmogmwkxc.supabase.co/storage/v1/object/public/Aniumi/profile_ava/Frieren.jpeg';
+  // t268: hCaptcha sitekey (client-side, public by design). NOTE: the
+  // ES_-prefixed value the owner supplied is a hCaptcha SECRET (verified
+  // via siteverify), not a sitekey — secrets never go in client code and
+  // are rejected by GitHub push protection. The 2nd account's captcha
+  // secret is configured in the Supabase dashboard; this sitekey renders
+  // the widget, and hCaptcha's siteverify validates tokens against all
+  // sitekeys of the same account when called without a sitekey param
+  // (which is how Supabase GoTrue verifies).
   const HCAPTCHA_SITEKEY  = '2dd853ec-9482-4bf6-b2e6-f5f478d0bf86';
   const SESSION_MAX_AGE   = 30 * 24 * 60 * 60 * 1000; // 1 month in ms
-  // Dedicated permanent bucket for user-uploaded & Google-downloaded avatars.
-  // Public bucket, no lifecycle policy → URLs NEVER expire.
-  const AVATAR_BUCKET     = 'AniumiAvatars';
-  const AVATAR_BUCKET_URL = `${SUPABASE_URL}/storage/v1/object/public/${AVATAR_BUCKET}/`;
+  // t268: avatars (device uploads + Google-copied + collection picks) now
+  // live on Qencode media storage and are served through the qencode-cdn
+  // Cloudflare worker (edge-cached 30 days, signed origin fetches — the
+  // bucket itself stays PRIVATE and Qencode never sees rapid request
+  // storms). Uploads + collection listing go through server-side Vercel
+  // endpoints so NO storage credentials reach the browser.
+  const AVATAR_CDN_HOST   = 'qencode-cdn.bionmovies47.workers.dev';
+  const AVATAR_UPLOAD_URL = '/api/avatar-upload';
+  const AVATAR_LIST_URL   = '/api/avatar-collection';
 
   // Landscape images for the MOBILE auth modal carousel (crossfade every 3s).
   // Desktop keeps its static left-column image — these are mobile-only.
@@ -4119,23 +4137,34 @@
       await loadBucketAvatars();
     });
 
-    // Upload from device — unique path per user, PERMANENT public URL
+    // Upload from device — unique path per user, PERMANENT public URL.
+    // t268: the upload goes through /api/avatar-upload (server-side Qencode
+    // credentials); the browser never touches storage keys directly.
     document.getElementById('avatarFileInput')?.addEventListener('change', async function () {
       const file = this.files[0];
       if (!file) return;
       const dataUrl = await resizeImage(file, 256, 256);
       const blob    = await (await fetch(dataUrl)).blob();
-      const ext     = file.name.split('.').pop() || 'jpg';
-      // Use user-specific folder path in the PERMANENT public bucket.
       const uid     = currentUser?.id || 'guest_' + Date.now();
-      const path    = `${uid}/${Date.now()}.${ext}`;
-      const { data, error } = await supabase.storage
-        .from(AVATAR_BUCKET)
-        .upload(path, blob, { upsert: true, contentType: file.type });
-      if (!error && data) {
-        // PUBLIC URL — never expires (no signed URL anymore).
-        setAvatar(`${AVATAR_BUCKET_URL}${path}`);
-      } else {
+      try {
+        const resp = await fetch(AVATAR_UPLOAD_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': blob.type || 'image/jpeg',
+            'X-Uid': uid,
+            'X-Filename': file.name || 'avatar.jpg',
+          },
+          body: blob,
+        });
+        const j = await resp.json().catch(() => ({}));
+        if (resp.ok && j.ok && j.url) {
+          setAvatar(j.url);            // public CDN URL — never expires
+        } else {
+          console.warn('[avatar] upload endpoint failed:', resp.status, j.error || '');
+          setAvatar(dataUrl);          // local preview fallback (pre-signup)
+        }
+      } catch (e) {
+        console.warn('[avatar] upload error:', e);
         setAvatar(dataUrl);
       }
       document.getElementById('avatarPopupOverlay').classList.remove('open');
@@ -4146,21 +4175,27 @@
     const grid = document.getElementById('avatarGrid');
     grid.style.display = 'grid';
     grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">Loading…</div>';
-    // Fetch pre-uploaded avatars from the "profile_ava" folder in the
-    // (now PUBLIC) 'Aniumi' bucket. Public URLs never expire.
-    const { data, error } = await supabase.storage.from('Aniumi').list('profile_ava', { limit: 60 });
-    if (error || !data?.length) {
+    // t268: collection images live on Qencode (Profile_Picture/ folder) and
+    // are listed through /api/avatar-collection (edge-cached 10 min — rapid
+    // opens of the picker never hammer the bucket). Image URLs point at the
+    // qencode-cdn edge cache. Public URLs, never expire.
+    let avatars = null;
+    try {
+      const resp = await fetch(AVATAR_LIST_URL, { cache: 'default' });
+      const j = await resp.json().catch(() => ({}));
+      if (resp.ok && j.ok && Array.isArray(j.avatars)) avatars = j.avatars;
+    } catch (e) { console.warn('[avatar] collection list failed:', e); }
+    if (!avatars) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">No avatars found in collection.</div>';
       return;
     }
-    const imgs = data.filter(f => /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
+    const imgs = avatars.filter(f => /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
     if (!imgs.length) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">No images in collection yet.</div>';
       return;
     }
-    // PUBLIC URLs — no more signed URLs (which expired after 1 year).
     grid.innerHTML = imgs.map(f => {
-      const url = `${PROFILE_BUCKET_URL}profile_ava/${f.name}`;
+      const url = f.url;
       return `<div class="avatar-opt${url===selectedAvatarUrl?' selected':''}" data-url="${url}">
         <img src="${url}" alt="${f.name}" loading="lazy">
       </div>`;
@@ -4258,19 +4293,27 @@
   async function recordLogin(userId) {
     // Uses an atomic Postgres RPC so login_count is never double-counted
     // even if the function is called twice (tab restore, strict-mode etc.).
+    // t268: geo (IP/country/state/city) is now PASSED so logins refresh it —
+    // the old code always sent NULLs, which is why profiles only ever had a
+    // bare IP from the signup-time fallback. getUserGeo() caches per page
+    // load and the ipapi-proxy worker caches per client IP for 1h, so this
+    // adds at most one cheap worker call per login. COALESCE in the RPC
+    // keeps existing values — a failed lookup never nulls stored geo.
     try {
       const now = new Date().toISOString();
+      let geo = null;
+      try { geo = await getUserGeo(); } catch (e) { geo = null; }
       // Atomic increment in one round-trip — no SELECT race.
       const { error } = await supabase.rpc('increment_login', {
         p_user_id:       userId,
         p_now:           now,
-        p_ip:            null,
-        p_country:       null,
-        p_country_code:  null,
-        p_state:         null,
-        p_city:          null,
-        p_local_tz:      null,
-        p_utc_offset:    null
+        p_ip:            geo?.ip            || null,
+        p_country:       geo?.country       || null,
+        p_country_code:  geo?.country_code  || null,
+        p_state:         geo?.state         || null,
+        p_city:          geo?.city          || null,
+        p_local_tz:      geo?.local_timezone || null,
+        p_utc_offset:    geo?.utc_offset    || null
       });
       if (error) {
         // RPC not deployed yet — fall back to safe client-side increment
@@ -4291,26 +4334,35 @@
 
   /* ═══════════════════════════════════════════════════════════
      PERSIST AVATAR PERMANENTLY  — uploads chosen/Google avatar to
-     the PUBLIC 'AniumiAvatars' bucket. Objects here have NO lifecycle
-     policy → URLs NEVER expire. Returns the new permanent URL.
+     Qencode media storage via /api/avatar-upload (server-side
+     credentials). Objects are immutable and CDN-cached → URLs NEVER
+     expire. Returns the new permanent URL.
   ═══════════════════════════════════════════════════════════ */
   async function persistAvatarPermanently(userId, sourceUrl) {
     if (!userId || !sourceUrl) return null;
-    // Already in our permanent bucket? Skip.
-    if (sourceUrl.includes(`/${AVATAR_BUCKET}/`)) return sourceUrl;
-    // Default avatar? Skip — defaults live in the public 'Aniumi' bucket permanently.
+    // Already on our CDN (device upload or collection pick)? Skip.
+    if (sourceUrl.includes(AVATAR_CDN_HOST)) return sourceUrl;
+    // Default avatar? Skip — defaults stay where they are (owner instruction).
     if (sourceUrl === DEFAULT_AVATAR) return sourceUrl;
     try {
       const resp = await fetch(sourceUrl, { mode: 'cors', credentials: 'omit' });
       if (!resp.ok) return sourceUrl;
       const blob = await resp.blob();
-      const ext  = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-      const path = `${userId}/avatar_${Date.now()}.${ext}`;
-      const { error } = await supabase.storage
-        .from(AVATAR_BUCKET)
-        .upload(path, blob, { upsert: true, contentType: blob.type });
-      if (error) { console.warn('[persistAvatar] upload failed:', error); return sourceUrl; }
-      const permanentUrl = `${AVATAR_BUCKET_URL}${path}`;
+      const upload = await fetch(AVATAR_UPLOAD_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': blob.type || 'image/jpeg',
+          'X-Uid': userId,
+          'X-Filename': `avatar_${Date.now()}.jpg`,
+        },
+        body: blob,
+      });
+      const j = await upload.json().catch(() => ({}));
+      if (!upload.ok || !j.ok || !j.url) {
+        console.warn('[persistAvatar] upload failed:', upload.status, j.error || '');
+        return sourceUrl;
+      }
+      const permanentUrl = j.url;
       // Update the profile row to use the permanent URL
       await supabase.from('profiles')
         .update({ avatar_url: permanentUrl, updated_at: new Date().toISOString() })
@@ -4411,7 +4463,7 @@
     }
 
     // Persist the Google avatar into the permanent bucket ONCE.
-    const alreadyPermanent = currentAvatar && currentAvatar.includes(`/${AVATAR_BUCKET}/`);
+    const alreadyPermanent = currentAvatar && currentAvatar.includes(AVATAR_CDN_HOST);
     const isDefault        = currentAvatar === DEFAULT_AVATAR;
     if (!alreadyPermanent && !isDefault && googleImg) {
       // Use the original Google URL at higher resolution
@@ -5565,8 +5617,7 @@
   window.recordLogin      = recordLogin;
   window.persistAvatar    = persistAvatarPermanently;
   window.getUserGeo       = getUserGeo;
-  window.AVATAR_BUCKET    = AVATAR_BUCKET;
-  window.AVATAR_BUCKET_URL= AVATAR_BUCKET_URL;
+  window.AVATAR_CDN_HOST  = AVATAR_CDN_HOST;
   window.AdaptiveColorEngine = AdaptiveColorEngine;
 
 })();
