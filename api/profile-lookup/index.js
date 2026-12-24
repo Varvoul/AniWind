@@ -25,8 +25,11 @@ export default async function handler(req, res) {
   }
 
   // t268: user data moved to the 2nd Supabase account (Shin). The env var is
-  // the source of truth; the fallback matches it.
-  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://egschnqjjujcbxeuniop.supabase.co';
+  // the source of truth.
+  const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!SUPABASE_URL) {
+    console.error('[profile-lookup] SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL env var is not set');
+  }
   const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SERVICE_ROLE_KEY) {
     console.error('[profile-lookup] SUPABASE_SERVICE_ROLE_KEY env var is not set');

@@ -249,6 +249,23 @@ export default async function handler(req, res) {
 
   const column = req.query.column;
 
+  // t269: serve the Supabase client config server-side so the URL +
+  // publishable key never live in the public repo or the static bundle.
+  // The key is Supabase's client-safe key by design (RLS protects user
+  // data); this only removes it from the repository. Values come from
+  // Vercel env vars read by this serverless function. NOTE: this branch
+  // exists inside the [column] catch-all on purpose — the Hobby plan caps
+  // deployments at 12 functions and all 12 slots are already in use.
+  if (column === 'supabase-config') {
+    const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) {
+      return res.status(500).json({ error: 'Supabase config not set' });
+    }
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    return res.status(200).json({ url, anonKey });
+  }
+
   try {
     let payload;
     let cacheInfo;

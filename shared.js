@@ -1,18 +1,43 @@
 // shared.js – Complete header, footer, search, and authentication system
-(function () {
+(async function () {
   'use strict';
 
   /* ═══════════════════════════════════════════════════════════
      CONSTANTS
   ═══════════════════════════════════════════════════════════ */
   // t268: user auth + bookmarks now live on the 2nd Supabase account
-  // (project 'Shin', egschnqjjujcbxeuniop). Site CONTENT (anime_data /
-  // anikoto_data / Neon) stays on the original accounts — only the auth
-  // client changed here. The publishable key is Supabase's client-safe
-  // key by design (no secrets in frontend files).
-  const SUPABASE_URL      = 'https://egschnqjjujcbxeuniop.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_lTVG-pZziF8uF-pA2BoYhQ_S4fM3z2H';
-  const supabase          = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // (project 'Shin'). Site CONTENT (anime_data / anikoto_data / Neon)
+  // stays on the original accounts — only the auth client changed here.
+  //
+  // t269: the Supabase URL + publishable key are no longer hardcoded in
+  // this file (the repo is public and the static bundle embedded them).
+  // They are fetched at runtime from /api/supabase-config, a server-side
+  // Vercel function that reads Vercel env vars. The key remains Supabase's
+  // client-safe key by design — RLS protects all user data — it is simply
+  // no longer shipped inside the repository or the JS bundle.
+  let SUPABASE_URL      = '';
+  let SUPABASE_ANON_KEY = '';
+  let supabase          = null;
+
+  async function loadSupabaseClient() {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch('/api/supabase-config', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cfg = await res.json();
+        if (!cfg.url || !cfg.anonKey) throw new Error('incomplete config payload');
+        SUPABASE_URL      = cfg.url;
+        SUPABASE_ANON_KEY = cfg.anonKey;
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        return true;
+      } catch (err) {
+        console.error(`[shared] supabase-config fetch failed (attempt ${attempt}/3):`, err);
+        if (attempt < 3) await new Promise(r => setTimeout(r, 500 * attempt));
+      }
+    }
+    console.error('[shared] supabase-config unavailable — auth/bookmark features are offline');
+    return false;
+  }
 
   // t265: Chrome fires the benign "ResizeObserver loop completed with
   // undelivered notifications" console error whenever an observer callback
@@ -21,6 +46,10 @@
   window.addEventListener('error', (e) => {
     if (e && e.message && /ResizeObserver loop/i.test(e.message)) e.preventDefault();
   });
+
+  // t269: everything below needs the runtime-fetched Supabase config, so
+  // wait for it before any client-dependent top-level setup runs.
+  await loadSupabaseClient();
 
   // ── Neon (AniUmi-Neon) homepage data ──────────────────────────────────
   // Backs hero slider / top airing / new releases / new on Ruri /
@@ -1839,7 +1868,7 @@
     initAvatarPicker();
 
     // Auth state listener with session expiry
-    supabase.auth.onAuthStateChange(async (evt, session) => {
+    if (supabase) supabase.auth.onAuthStateChange(async (evt, session) => {
       currentUser = session?.user || null;
       // Session expiry check
       if (session) {
