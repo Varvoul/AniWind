@@ -3992,8 +3992,9 @@ img { max-width: 100%; height: auto; display: block; }
           if (shifted) { removeInfoSkeletons(); return; }
         }
 
-        // Auth
-        if (typeof window.supabaseClient !== 'undefined') await initAuth();
+        // Auth — t269: the Supabase client is created at runtime from the
+        // server-side config endpoint; wait for it before initAuth.
+        if (window.__supabaseReady && await window.__supabaseReady) await initAuth();
 
         if (currentState.id && currentState.source) {
           const dataLoaded = await fetchShowData();

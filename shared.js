@@ -1,5 +1,5 @@
 // shared.js – Complete header, footer, search, and authentication system
-(async function () {
+(function () {
   'use strict';
 
   /* ═══════════════════════════════════════════════════════════
@@ -29,6 +29,7 @@
         SUPABASE_URL      = cfg.url;
         SUPABASE_ANON_KEY = cfg.anonKey;
         supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.supabaseClient = supabase; // t269: publish the real client
         return true;
       } catch (err) {
         console.error(`[shared] supabase-config fetch failed (attempt ${attempt}/3):`, err);
@@ -39,6 +40,11 @@
     return false;
   }
 
+  // t269: expose the readiness promise SYNCHRONOUSLY so page-level boot
+  // code (info.html auth init) can await the client instead of assuming
+  // it already exists.
+  window.__supabaseReady = loadSupabaseClient();
+
   // t265: Chrome fires the benign "ResizeObserver loop completed with
   // undelivered notifications" console error whenever an observer callback
   // mutates layout in the same frame. It carries no data impact - suppress
@@ -46,10 +52,6 @@
   window.addEventListener('error', (e) => {
     if (e && e.message && /ResizeObserver loop/i.test(e.message)) e.preventDefault();
   });
-
-  // t269: everything below needs the runtime-fetched Supabase config, so
-  // wait for it before any client-dependent top-level setup runs.
-  await loadSupabaseClient();
 
   // ── Neon (AniUmi-Neon) homepage data ──────────────────────────────────
   // Backs hero slider / top airing / new releases / new on Ruri /
@@ -1867,23 +1869,28 @@
     initAuthModal();
     initAvatarPicker();
 
-    // Auth state listener with session expiry
-    if (supabase) supabase.auth.onAuthStateChange(async (evt, session) => {
-      currentUser = session?.user || null;
-      // Session expiry check
-      if (session) {
-        const lastActivity = localStorage.getItem('aniumi_last_activity');
-        const now = Date.now();
-        if (lastActivity && (now - parseInt(lastActivity)) > SESSION_MAX_AGE) {
-          await supabase.auth.signOut();
-          currentUser = null;
-        } else {
-          localStorage.setItem('aniumi_last_activity', now.toString());
+    // Auth state listener with session expiry — t269: attached as soon as
+    // the runtime-fetched client exists (supabase-js fires INITIAL_SESSION
+    // on attach, so the header self-updates without extra code).
+    window.__supabaseReady.then((ok) => {
+      if (!ok || !supabase) return;
+      supabase.auth.onAuthStateChange(async (evt, session) => {
+        currentUser = session?.user || null;
+        // Session expiry check
+        if (session) {
+          const lastActivity = localStorage.getItem('aniumi_last_activity');
+          const now = Date.now();
+          if (lastActivity && (now - parseInt(lastActivity)) > SESSION_MAX_AGE) {
+            await supabase.auth.signOut();
+            currentUser = null;
+          } else {
+            localStorage.setItem('aniumi_last_activity', now.toString());
+          }
         }
-      }
-      // Pass the auth event so handleOAuthCallback only increments
-      // login_count on a genuine new sign-in, not on every page load.
-      updateUserUI(evt);
+        // Pass the auth event so handleOAuthCallback only increments
+        // login_count on a genuine new sign-in, not on every page load.
+        updateUserUI(evt);
+      });
     });
     // Track activity for session expiry
     ['click', 'keydown', 'scroll', 'mousemove'].forEach(evt => {
