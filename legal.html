@@ -11,6 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:opsz,wght@14..32,400..700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <meta name="description" content="RuriStream legal documents — Terms & Conditions and Privacy Policy.">
   <title>Legal — RuriStream</title>
+  <!-- t273: legal.html now uses the site's dynamic shared.js header/footer —
+       the SAME header, footer, search and auth modal every other page gets,
+       so this page never looks separated from the site. It also owns its own
+       metadata (per-document title + description); the legalMeta stamp is
+       written BEFORE shared.js executes so MetadataManager skips this page. -->
+  <script>document.documentElement.dataset.legalMeta = '1';</script>
+  <script src="/shared.js"></script>
   <style>
     :root {
       --bg-body: #0B0E19;
@@ -60,35 +67,10 @@
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--accent-blue); text-decoration: none; transition: color var(--transition-fast); }
-    a:hover { color: #7cc7f7; }
-
-    /* ── Top bar ─────────────────────────────────────────── */
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(11,14,25,0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 14px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .topbar-brand img { height: 38px; width: auto; display: block; }
-    .topbar-brand .wordmark {
-      font-family: var(--font-title);
-      font-size: 1.02rem; letter-spacing: .5px; color: var(--text-primary);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .home-btn {
-      flex-shrink: 0;
-      font-family: var(--font-meta); font-weight: 600; font-size: .82rem;
-      color: #fff; background: var(--btn-primary);
-      padding: 9px 22px; border-radius: var(--radius-pill);
-      transition: background var(--transition-fast), transform var(--transition-fast);
-      display: inline-flex; align-items: center; gap: 7px;
-    }
-    .home-btn:hover { background: var(--btn-primary-hover); color: #fff; transform: translateY(-1px); }
+    /* t273: link accents are scoped to the document card only — the shared
+       header/footer injected by shared.js keep the site's own link colors. */
+    .doc-card a { color: var(--accent-blue); text-decoration: none; transition: color var(--transition-fast); }
+    .doc-card a:hover { color: #7cc7f7; }
 
     /* ── Document tabs ───────────────────────────────────── */
     .tabs {
@@ -186,31 +168,11 @@
     }
     .dc-btn:hover { background: var(--popup-btn-hover); color: #fff; }
     .doc-end { margin-top: 26px; font-size: .74rem; color: var(--text-muted); font-family: var(--font-meta); }
-
-    /* ── Footer ──────────────────────────────────────────── */
-    .legal-footer {
-      background: var(--bg-footer);
-      border-top: 1px solid var(--border-subtle);
-      padding: 20px 24px;
-      display: flex; flex-wrap: wrap; gap: 12px 26px;
-      align-items: center; justify-content: space-between;
-    }
-    .legal-footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-    .legal-footer a { color: var(--text-secondary); font-size: .8rem; }
-    .legal-footer a:hover { color: var(--text-primary); }
-    .legal-footer .copyright { color: var(--text-muted); font-size: .7rem; font-family: var(--font-meta); }
   </style>
 </head>
 <body>
 
-  <header class="topbar">
-    <a class="topbar-brand" href="/">
-      <img src="https://i.postimg.cc/X7d0fPtJ/1778142012237-removebg-preview.png" alt="RuriStream logo">
-      <span class="wordmark">RuriStream</span>
-    </a>
-    <a class="home-btn" href="/">Back to Home</a>
-  </header>
-
+  <!-- t273: header is injected by shared.js (identical to every page) -->
   <div class="tabs" id="tabs" role="tablist" aria-label="Legal documents">
     <button class="tab" id="tab-terms" data-doc="terms" role="tab" aria-selected="false">Terms &amp; Conditions</button>
     <button class="tab" id="tab-privacy" data-doc="privacy" role="tab" aria-selected="false">Privacy Policy</button>
@@ -227,15 +189,7 @@
     </article>
   </main>
 
-  <footer class="legal-footer">
-    <nav>
-      <a href="/">Home</a>
-      <a href="/terms-&-Condition">Terms &amp; Conditions</a>
-      <a href="/privacy-policy">Privacy Policy</a>
-      <a href="https://discord.gg/Bqge9nBezG" target="_blank" rel="noopener noreferrer">Discord</a>
-    </nav>
-    <span class="copyright">&copy; <span id="year"></span> RuriStream. All rights reserved.</span>
-  </footer>
+  <!-- t273: footer is injected by shared.js (identical to every page) -->
 
   <script>
     'use strict';
@@ -421,7 +375,8 @@
       window.scrollTo({ top: 0 });
     }
 
-    document.getElementById('year').textContent = new Date().getFullYear();
+    // t273: the shared.js footer owns the copyright year now
+    // (document.getElementById('year') no longer exists on this page).
 
     document.getElementById('tabs').addEventListener('click', function (e) {
       var btn = e.target.closest('.tab');

@@ -5339,6 +5339,13 @@
     
     // Main injection function
     inject: function() {
+      // t273 — legal.html owns its final metadata (per-document title for
+      // /terms-&-Condition and /privacy-policy, written by its own render
+      // code and refreshed on every tab switch). It stamps
+      // dataset.legalMeta='1' in <head> BEFORE shared.js executes, so both
+      // the initial injection below and the pushState re-injection skip it
+      // entirely instead of clobbering the doc title with the fallback.
+      if (document.documentElement.dataset && document.documentElement.dataset.legalMeta === '1') return;
       // t171 — pages that own their final metadata must not be clobbered by a
       // late re-inject: info.html stamps dataset.infoMeta once applyInfoMeta()
       // has written the per-show metadata; browse.html stamps dataset.browseTitle
