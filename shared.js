@@ -1685,8 +1685,8 @@
       <a href="#" style="color:var(--text-secondary,#ccc);">Blog</a>
       <a href="#" style="color:var(--text-secondary,#ccc);">Forum</a>
       <a href="#" style="color:var(--text-secondary,#ccc);">Report</a>
-      <a href="/terms" target="_blank" style="color:var(--text-secondary,#ccc);">Terms &amp; Conditions</a>
-      <a href="/privacy" target="_blank" style="color:var(--text-secondary,#ccc);">Privacy Policy</a>
+      <a href="/terms-&-Condition" target="_blank" style="color:var(--text-secondary,#ccc);">Terms &amp; Conditions</a>
+      <a href="/privacy-policy" target="_blank" style="color:var(--text-secondary,#ccc);">Privacy Policy</a>
       <a href="#" style="color:var(--text-secondary,#ccc);">Support</a>
     </div>
     <p style="font-size:0.67rem;color:var(--text-muted,#666);">This site does not store any files on its server. All contents are provided by non-affiliated third parties.</p>
@@ -1825,8 +1825,8 @@
             <div class="terms-row">
               <input type="checkbox" id="termsCheck">
               <label for="termsCheck">I have read and agree to the
-                <a href="/terms" target="_blank">Terms &amp; Conditions</a> and
-                <a href="/privacy" target="_blank">Privacy Policy</a>.
+                <a href="/terms-&-Condition" target="_blank">Terms &amp; Conditions</a> and
+                <a href="/privacy-policy" target="_blank">Privacy Policy</a>.
               </label>
             </div>
 

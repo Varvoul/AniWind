@@ -35,7 +35,27 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/terms",
+      "destination": "/terms-&-Condition",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/terms-&-Condition",
+      "destination": "/legal.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/legal.html"
+    },
     {
       "source": "/update-password",
       "destination": "/update-password.html"

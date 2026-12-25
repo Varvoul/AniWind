@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- t272: single legal page. Content is chosen by the visited URL:
+       /terms-&-Condition -> Terms & Conditions | /privacy-policy -> Privacy Policy -->
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/BvwTjXgv/image-359e594e.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:opsz,wght@14..32,400..700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="description" content="RuriStream legal documents — Terms & Conditions and Privacy Policy.">
+  <title>Legal — RuriStream</title>
+  <style>
+    :root {
+      --bg-body: #0B0E19;
+      --bg-header: #0B0E19;
+      --bg-card: #151926;
+      --bg-surface: #1A1D29;
+      --bg-popup: #151926;
+      --bg-input: #1F2937;
+      --bg-footer: #0C0E14;
+      --pill-primary: #498BBB;
+      --text-primary: #ffffff;
+      --text-secondary: #b0c7e3;
+      --text-muted: #94a3b8;
+      --text-widget-title: #a2c4de;
+      --btn-primary: #2b6cb0;
+      --btn-primary-hover: #1d4e89;
+      --btn-primary-text: #ffffff;
+      --btn-secondary: #334e68;
+      --btn-secondary-hover: #243b53;
+      --popup-btn: #5c6ac4;
+      --popup-btn-text: #ffffff;
+      --popup-btn-hover: #4955b5;
+      --genre-tag-bg: #4c51bf;
+      --link-accent: #ed64a6;
+      --accent-gold: #ecc94b;
+      --accent-blue: #4299e1;
+      --border-subtle: #1F2937;
+      --border-medium: #374151;
+      --font-title: 'Archivo Black', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-meta: 'Poppins', sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 50px;
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+      --transition-fast: 0.18s ease;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg-body);
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-blue); text-decoration: none; transition: color var(--transition-fast); }
+    a:hover { color: #7cc7f7; }
+
+    /* ── Top bar ─────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11,14,25,0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-brand img { height: 38px; width: auto; display: block; }
+    .topbar-brand .wordmark {
+      font-family: var(--font-title);
+      font-size: 1.02rem; letter-spacing: .5px; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .home-btn {
+      flex-shrink: 0;
+      font-family: var(--font-meta); font-weight: 600; font-size: .82rem;
+      color: #fff; background: var(--btn-primary);
+      padding: 9px 22px; border-radius: var(--radius-pill);
+      transition: background var(--transition-fast), transform var(--transition-fast);
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .home-btn:hover { background: var(--btn-primary-hover); color: #fff; transform: translateY(-1px); }
+
+    /* ── Document tabs ───────────────────────────────────── */
+    .tabs {
+      max-width: 900px; width: 100%;
+      margin: 34px auto 0; padding: 0 20px;
+      display: flex; gap: 10px;
+    }
+    .tab {
+      flex: 1; text-align: center;
+      font-family: var(--font-meta); font-weight: 600; font-size: .88rem;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 11px 16px; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .tab:hover { border-color: var(--border-medium); color: var(--text-primary); }
+    .tab.active {
+      background: var(--btn-primary); border-color: var(--btn-primary);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(43,108,176,0.35);
+    }
+
+    /* ── Document card ───────────────────────────────────── */
+    .doc-wrap { flex: 1; width: 100%; max-width: 900px; margin: 22px auto 50px; padding: 0 20px; }
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 46px 52px 54px;
+    }
+    @media (max-width: 640px) {
+      .doc-card { padding: 30px 22px 36px; }
+      .tabs { margin-top: 22px; }
+    }
+    .doc-eyebrow {
+      font-family: var(--font-meta); font-weight: 600;
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--text-widget-title); margin-bottom: 10px;
+    }
+    .doc-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+      line-height: 1.18; letter-spacing: .3px;
+      margin-bottom: 10px;
+    }
+    .doc-updated {
+      font-family: var(--font-meta); font-size: .78rem;
+      color: var(--text-muted); margin-bottom: 8px;
+    }
+    .doc-intro { color: var(--text-secondary); font-size: .95rem; line-height: 1.75; margin-top: 14px; }
+    .doc-divider { border: none; border-top: 1px solid var(--border-subtle); margin: 26px 0; }
+
+    .doc-section { margin-top: 26px; }
+    .doc-section h2 {
+      counter-increment: sec;
+      font-family: var(--font-meta); font-weight: 600;
+      font-size: 1.02rem; color: var(--text-primary);
+      display: flex; align-items: baseline; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .doc-section h2::before {
+      content: counter(sec) ".";
+      color: var(--accent-blue);
+      font-family: var(--font-title);
+      font-size: .95rem;
+      flex-shrink: 0;
+    }
+    .doc-section p, .doc-section li {
+      color: var(--text-secondary);
+      font-size: .92rem; line-height: 1.78;
+    }
+    .doc-section p { margin-bottom: 10px; }
+    .doc-section p:last-child { margin-bottom: 0; }
+    .doc-section ul { margin: 4px 0 10px 20px; display: grid; gap: 6px; }
+    .doc-section li::marker { color: var(--accent-blue); }
+    .doc-section strong { color: var(--text-primary); font-weight: 600; }
+    .doc-contact {
+      margin-top: 30px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .doc-contact .dc-text { flex: 1 1 260px; font-size: .88rem; line-height: 1.65; color: var(--text-secondary); }
+    .dc-btn {
+      font-family: var(--font-meta); font-weight: 600; font-size: .8rem;
+      background: var(--popup-btn); color: var(--popup-btn-text);
+      padding: 10px 20px; border-radius: var(--radius-pill);
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: background var(--transition-fast);
+    }
+    .dc-btn:hover { background: var(--popup-btn-hover); color: #fff; }
+    .doc-end { margin-top: 26px; font-size: .74rem; color: var(--text-muted); font-family: var(--font-meta); }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .legal-footer {
+      background: var(--bg-footer);
+      border-top: 1px solid var(--border-subtle);
+      padding: 20px 24px;
+      display: flex; flex-wrap: wrap; gap: 12px 26px;
+      align-items: center; justify-content: space-between;
+    }
+    .legal-footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .legal-footer a { color: var(--text-secondary); font-size: .8rem; }
+    .legal-footer a:hover { color: var(--text-primary); }
+    .legal-footer .copyright { color: var(--text-muted); font-size: .7rem; font-family: var(--font-meta); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="topbar-brand" href="/">
+      <img src="https://i.postimg.cc/X7d0fPtJ/1778142012237-removebg-preview.png" alt="RuriStream logo">
+      <span class="wordmark">RuriStream</span>
+    </a>
+    <a class="home-btn" href="/">Back to Home</a>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Legal documents">
+    <button class="tab" id="tab-terms" data-doc="terms" role="tab" aria-selected="false">Terms &amp; Conditions</button>
+    <button class="tab" id="tab-privacy" data-doc="privacy" role="tab" aria-selected="false">Privacy Policy</button>
+  </div>
+
+  <main class="doc-wrap">
+    <article class="doc-card" id="docCard">
+      <div class="doc-eyebrow" id="docEyebrow"></div>
+      <h1 class="doc-title" id="docTitle"></h1>
+      <div class="doc-updated" id="docUpdated"></div>
+      <p class="doc-intro" id="docIntro"></p>
+      <hr class="doc-divider">
+      <div id="docBody" style="counter-reset: sec;"></div>
+    </article>
+  </main>
+
+  <footer class="legal-footer">
+    <nav>
+      <a href="/">Home</a>
+      <a href="/terms-&-Condition">Terms &amp; Conditions</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="https://discord.gg/Bqge9nBezG" target="_blank" rel="noopener noreferrer">Discord</a>
+    </nav>
+    <span class="copyright">&copy; <span id="year"></span> RuriStream. All rights reserved.</span>
+  </footer>
+
+  <script>
+    'use strict';
+
+    /* ── Document data ───────────────────────────────────────
+       Content reflects how RuriStream actually works today:
+       Supabase account auth (email/password + Google sign-in),
+       hCaptcha protection, browser local-storage session, uploaded
+       profile/cover images, watchlists, and sign-in location records. */
+
+    var DOCS = {
+      terms: {
+        eyebrow: 'RuriStream',
+        title: 'Terms & Conditions',
+        updated: 'Last updated: December 25, 2026',
+        intro: 'Welcome to RuriStream. These Terms & Conditions ("Terms") govern your access to and use of the RuriStream website, including its pages, account features, and related services (together, the "Site"). By visiting the Site or creating an account, you agree to these Terms and to our <a href="/privacy-policy">Privacy Policy</a>. If you do not agree, please do not use the Site.',
+        sections: [
+          { h: 'About the Service', paras: [
+            'RuriStream is a free web service that lets you browse anime, movie, and TV show information and watch video content that is made available by non-affiliated third parties. The Site itself does not host, upload, store, or produce any video files on its own servers; playback and content are provided by third parties.',
+            'The Site is currently offered free of charge. We may add, change, suspend, or remove any part of the Site at any time, as described in section 8.'
+          ]},
+          { h: 'Accounts and Registration', paras: [
+            'To use account features you can register with a username, email address, and password, or sign in with your Google account. When you create an account you agree to provide accurate and complete information and to keep it up to date.',
+            'You are responsible for keeping your password confidential and for all activity that happens under your account. Tell us immediately through the contact channel below if you believe your account has been accessed without your permission. Accounts are personal and may not be transferred to or shared with another person. We may suspend or terminate accounts that violate these Terms.'
+          ]},
+          { h: 'Eligibility', paras: [
+            'You must be at least 13 years old, or the minimum age of digital consent required in your country if it is higher, to create an account. The Site is not directed at children, and we do not knowingly collect personal information from children under 13.'
+          ]},
+          { h: 'Acceptable Use', paras: [
+            'When using the Site, you agree not to:'
+          ], list: [
+            'use the Site for any unlawful purpose or in any way that violates applicable laws or regulations;',
+            'attempt to breach, test, or circumvent the Site\'s security measures, including captcha challenges, rate limits, or access controls;',
+            'use automated tools, bots, or scrapers to access the Site in a way that disrupts or burdens it, or to collect content from it other than for personal, non-commercial use;',
+            'upload images or content to your profile that are unlawful, infringing, harmful, or that you do not have the right to use;',
+            'sell, sublicense, or charge others for access to the Site or misrepresent your affiliation with it;',
+            'interfere with other users\' enjoyment of the Site.'
+          ]},
+          { h: 'Third-Party Content and Services', paras: [
+            'Titles, artwork, episode information, and video streams shown on the Site come from third-party sources and providers that are not affiliated with RuriStream. We do not control, endorse, or guarantee third-party content and we are not responsible for its availability, accuracy, or legality.',
+            'Third-party services used to operate the Site (such as hosting, authentication, bot protection, and media storage) are described in our <a href="/privacy-policy">Privacy Policy</a>. Your use of those services is subject to the respective providers\' own terms.'
+          ]},
+          { h: 'Intellectual Property and Copyright', paras: [
+            'The RuriStream name, logo, page design, and original code that make up the Site are the property of the Site operator. All titles, artwork, trademarks, and video content displayed through the Site belong to their respective rights holders.',
+            'We respect the rights of copyright owners. If you are a rights holder and believe that content accessible through the Site infringes your copyright, you may send a notice through our Discord community (see Contact below) that includes: identification of the work you own; the address of the page concerned; a statement that you have a good-faith belief the use is unauthorized; and your contact information. We will review valid notices and respond appropriately, which may include removing access to the relevant content.'
+          ]},
+          { h: 'User Content', paras: [
+            'You may personalize your account with a profile picture chosen from our collection or uploaded from your device, and add items to your personal watchlist. You keep responsibility for anything you upload and confirm that you have the right to use it. You grant us a limited license to store and display your uploads solely to operate your profile. Do not upload content that is unlawful, infringing, or harmful; we may remove such content and suspend the account involved.'
+          ]},
+          { h: 'Availability, Changes, and Termination', paras: [
+            'The Site is provided on an "as is" and "as available" basis. We do not promise uninterrupted or error-free operation, and we may modify, suspend, or discontinue the Site or any feature at any time without notice.',
+            'We may suspend or terminate your access to the Site or your account if you seriously or repeatedly breach these Terms, or if needed to protect the Site, its users, or its technical infrastructure. Sections 9 and 10 survive termination.'
+          ]},
+          { h: 'Disclaimer of Warranties', paras: [
+            'To the fullest extent permitted by law, the Site and all content and services made available through it are provided without warranties of any kind, whether express or implied, including warranties of merchantability, fitness for a particular purpose, accuracy, availability, or non-infringement. Your use of the Site is at your own risk.'
+          ]},
+          { h: 'Limitation of Liability', paras: [
+            'To the fullest extent permitted by law, the Site operator will not be liable to you for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, profits, or goodwill, arising out of or relating to your use of, or inability to use, the Site or any third-party content accessed through it, even if advised of the possibility of such damages.'
+          ]},
+          { h: 'Changes to These Terms', paras: [
+            'We may update these Terms from time to time. The "Last updated" date at the top of this page shows when the current version took effect. Material changes will be reflected on this page, and your continued use of the Site after changes take effect means you accept the updated Terms.'
+          ]},
+          { h: 'Contact', paras: [
+            'Questions about these Terms, copyright notices, or account issues can be sent to us through our Discord community, which is linked in the Site footer and below.'
+          ]}
+        ],
+        contactText: 'The fastest way to reach the RuriStream team is our Discord community — for questions about these Terms, copyright notices, or your account.',
+        end: 'Thank you for using RuriStream.'
+      },
+
+      privacy: {
+        eyebrow: 'RuriStream',
+        title: 'Privacy Policy',
+        updated: 'Last updated: December 25, 2026',
+        intro: 'This Privacy Policy explains what information RuriStream collects when you use the Site, how we use it, and the choices you have. It applies to the RuriStream website and its account features. We keep it short and honest: we collect what the service needs to work, we do not sell your data, and we do not run advertising or analytics trackers on the Site.',
+        sections: [
+          { h: 'Information We Collect', paras: [
+            'When you create an account with a username, email address, and password, we store that account information. Your password is handled by our authentication provider (Supabase) and is only stored as a cryptographic hash — the Site can never read it.',
+            'If you choose "Sign up with Google" or "Sign in with Google", Google shares the basic profile information you consented to on the Google screen — typically your name, email address, and profile picture — so we can create and identify your account.',
+            'You may personalize your profile with an avatar (chosen from our preset collection or uploaded from your device) and, where available, a cover photo. Image uploads are limited in type and size and are stored in our private media storage bucket.',
+            'We record activity that keeps the service working: the items you add to your personal watchlist, your last-activity time, and sign-in records that include an approximate location (country, city or region, and timezone) derived from your IP address through an IP-geolocation lookup.',
+            'Some data is processed automatically for security and delivery: your IP address and browser/device information are processed by our hosting and bot-protection providers, and when you complete an hCaptcha challenge, hCaptcha receives the data it needs to evaluate it.',
+            'The Site also stores small amounts of data in your browser\'s local storage, such as your login session token, interface preferences, and cached listing data.'
+          ]},
+          { h: 'How We Use Information', paras: [
+            'We use the information above only to operate the Site: to create and authenticate your account, show your profile and watchlist, send service emails you request (such as a password-reset email, delivered by our authentication provider), keep the service secure (captcha, rate limits, and abuse prevention), and understand aggregate usage so we can keep the Site working well.'
+          ], list: [
+            'We do not sell or rent your personal information.',
+            'We do not run third-party advertising or analytics trackers on the Site.',
+            'We do not collect payment information — the Site has no paid features.'
+          ]},
+          { h: 'Third-Party Services We Rely On', paras: [
+            'RuriStream runs on a small set of trusted providers. Each processes data under its own privacy policy, only as needed to perform its role:'
+          ], list: [
+            '<strong>Supabase</strong> — account authentication and the database that stores your account, profile, and watchlist data;',
+            '<strong>Google</strong> — account sign-in, only when you choose the Google option;',
+            '<strong>hCaptcha</strong> — bot and abuse protection on the sign-up, sign-in, and password-reset forms;',
+            '<strong>Vercel</strong> — web hosting and content delivery;',
+            '<strong>Cloudflare</strong> — edge and delivery services used for image serving and API routing;',
+            '<strong>Qencode</strong> — object storage for uploaded profile and cover images;',
+            '<strong>ipapi.co</strong> — IP-geolocation used to record the approximate location of sign-ins;',
+            '<strong>Content providers</strong> (such as AniList, Jikan, TMDB, and streaming-source providers) — title information and video sources, fetched by our servers to display listings; these requests are made by the Site\'s servers and do not include your identity.'
+          ]},
+          { h: 'Local Storage, Cookies and Tracking', paras: [
+            'The Site does not use tracking cookies. It uses your browser\'s local storage to keep you signed in (a session token), to remember interface preferences, and to cache content for speed. You can clear local storage at any time from your browser settings; that will sign you out and reset preferences, but your account data on our side is unaffected.'
+          ]},
+          { h: 'Data Sharing and Disclosure', paras: [
+            'We share your information only with the providers listed above, only as needed to run the Site. We may also disclose information if the law requires it — for example, in response to a valid legal request from a court or competent authority. We never share your data for advertising purposes.'
+          ]},
+          { h: 'Data Retention', paras: [
+            'We keep your account information, profile content, and watchlist for as long as your account exists, so the service keeps working for you. Sign-in records are retained for service operation and security. If your account is deleted (see Your Rights below), we delete the associated account information, profile content, and watchlist data from our systems.'
+          ]},
+          { h: 'Your Rights and Choices', paras: [
+            'You can view and change your profile information and avatar directly on the Site, and add or remove watchlist items at any time. If you signed in with Google, you can revoke RuriStream\'s access through your Google account security settings.',
+            'To delete your account and the data connected to it, contact us through our Discord community (see below) and we will delete your account information, profile content, and watchlist from our systems. You can also ask us there for a copy of the information connected to your account.'
+          ]},
+          { h: 'Security', paras: [
+            'We protect the Site and its data with measures that include hashed passwords, captcha protection and rate limits on authentication forms, restricted and validated image uploads, private storage that requires signed access, and least-privilege access controls on our database. No method of transmission or storage is completely secure, and we cannot guarantee absolute security, but we work to keep your data safe.'
+          ]},
+          { h: 'Children\'s Privacy', paras: [
+            'The Site is not directed at children under 13, and we do not knowingly collect personal information from children under 13. If you believe a child under 13 has created an account, please contact us and we will remove it.'
+          ]},
+          { h: 'Changes to This Policy', paras: [
+            'We may update this Privacy Policy as the Site evolves. The "Last updated" date at the top of this page shows when the current version took effect, and significant changes will be reflected on this page.'
+          ]},
+          { h: 'Contact', paras: [
+            'Questions about this Privacy Policy or the data connected to your account can be sent to us through our Discord community, which is linked in the Site footer and below.'
+          ]}
+        ],
+        contactText: 'The fastest way to reach the RuriStream team is our Discord community — for privacy questions, data copies, or account deletion requests.',
+        end: 'Thank you for trusting RuriStream with your data.'
+      }
+    };
+
+    var CANON = {
+      terms: '/terms-&-Condition',
+      privacy: '/privacy-policy'
+    };
+
+    function docFromPath(path) {
+      // Single source of truth: the visited URL decides which document shows.
+      return path.indexOf('/privacy-policy') === 0 ? 'privacy' : 'terms';
+    }
+
+    function esc(s) {
+      return String(s).replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderDoc(which, pushUrl) {
+      var doc = DOCS[which];
+      var body = document.getElementById('docBody');
+      var html = '';
+      doc.sections.forEach(function (sec) {
+        html += '<section class="doc-section"><h2>' + esc(sec.h) + '</h2>';
+        (sec.paras || []).forEach(function (p) { html += '<p>' + p + '</p>'; });
+        if (sec.list && sec.list.length) {
+          html += '<ul>' + sec.list.map(function (li) { return '<li>' + li + '</li>'; }).join('') + '</ul>';
+        }
+        html += '</section>';
+      });
+      html += '<div class="doc-contact"><div class="dc-text">' + doc.contactText + '</div>' +
+              '<a class="dc-btn" href="https://discord.gg/Bqge9nBezG" target="_blank" rel="noopener noreferrer">Join our Discord</a></div>';
+      html += '<p class="doc-end">' + doc.end + '</p>';
+      body.innerHTML = html;
+
+      document.getElementById('docEyebrow').textContent = doc.eyebrow;
+      document.getElementById('docTitle').textContent = doc.title;
+      document.getElementById('docUpdated').textContent = doc.updated;
+      document.getElementById('docIntro').innerHTML = doc.intro;
+      body.style.counterReset = 'sec';
+      document.title = doc.title + ' — RuriStream';
+
+      var tT = document.getElementById('tab-terms'), tP = document.getElementById('tab-privacy');
+      tT.classList.toggle('active', which === 'terms');
+      tP.classList.toggle('active', which === 'privacy');
+      tT.setAttribute('aria-selected', which === 'terms');
+      tP.setAttribute('aria-selected', which === 'privacy');
+
+      if (pushUrl !== false) {
+        var target = CANON[which];
+        if (window.location.pathname !== target) {
+          try { window.history.pushState({ doc: which }, '', target); }
+          catch (err) { /* non-http context (e.g. file://) cannot pushState; URL sync is best-effort */ }
+        }
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    document.getElementById('tabs').addEventListener('click', function (e) {
+      var btn = e.target.closest('.tab');
+      if (!btn) return;
+      renderDoc(btn.getAttribute('data-doc'));
+    });
+
+    window.addEventListener('popstate', function () {
+      renderDoc(docFromPath(window.location.pathname), false);
+    });
+
+    // Initial render — decided by the URL the user visited.
+    renderDoc(docFromPath(window.location.pathname), false);
+  </script>
+</body>
+</html>
