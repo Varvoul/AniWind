@@ -13,9 +13,12 @@
   <title>Legal — RuriStream</title>
   <!-- t273: legal.html now uses the site's dynamic shared.js header/footer —
        the SAME header, footer, search and auth modal every other page gets,
-       so this page never looks separated from the site. It also owns its own
-       metadata (per-document title + description); the legalMeta stamp is
-       written BEFORE shared.js executes so MetadataManager skips this page. -->
+       so this page never looks separated from the site. supabase-js loads
+       first (same UMD include as index/info/update-password) so the shared
+       auth system boots here too. It also owns its own metadata
+       (per-document title + description); the legalMeta stamp is written
+       BEFORE shared.js executes so MetadataManager skips this page. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>document.documentElement.dataset.legalMeta = '1';</script>
   <script src="/shared.js"></script>
   <style>
