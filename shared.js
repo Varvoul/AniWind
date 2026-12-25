@@ -1297,7 +1297,31 @@
     .avatar-upload-btn:hover{background:var(--btn-primary,#3b82f6);color:#fff;}
     .avatar-action-btn{transition:all .18s;}
     .avatar-action-btn:hover{filter:brightness(1.15);transform:scale(1.02);}
-    .avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    /* t271: the grid is the scroll surface — two 64px rows visible by default.
+       The thin scrollbar lamp is a custom element (.avatar-lamp) because native
+       scrollbars are overlay-only on some platforms and never paint. */
+    .avatar-scroll-wrap{position:relative;}
+    .avatar-lamp{
+      position:absolute;top:0;right:0;bottom:0;width:6px;
+      background:rgba(255,255,255,.07);border-radius:3px;
+      opacity:0;pointer-events:none;transition:opacity .18s;
+    }
+    .avatar-scroll-wrap.has-scroll .avatar-lamp{opacity:1;}
+    .avatar-lamp-thumb{
+      position:absolute;left:1px;width:4px;min-height:24px;
+      background:rgba(255,255,255,.38);border-radius:2px;
+    }
+    .avatar-grid{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+      max-height:136px; /* 2 rows = 64px + 8px gap + 64px */
+      overflow-y:auto;
+      scrollbar-width:none; /* lamp replaces the native bar everywhere */
+      padding-right:8px; /* room for the lamp column */
+      overscroll-behavior:contain;
+      scroll-behavior:smooth;
+    }
+    .avatar-grid::-webkit-scrollbar{display:none;}
+    .avatar-grid:focus-visible{outline:1px solid rgba(99,179,237,.6);outline-offset:2px;}
     .avatar-opt{
       width:64px;height:64px;border-radius:50%;overflow:hidden;
       cursor:pointer;border:2px solid transparent;
@@ -1867,8 +1891,13 @@
       <button class="avatar-action-btn" id="btnChooseFromBucket" type="button" style="flex:1;border-radius:20px;padding:8px 12px;font-size:0.75rem;font-weight:600;background:transparent;color:#63b3ed;border:2px solid #4299e1;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">Choose from Collection</button>
     </div>
     <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
-    <div class="avatar-grid" id="avatarGrid" style="display:none;">
-      <div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">Loading avatars…</div>
+    <!-- t271: wrapper hosts the custom scrollbar lamp (native scrollbars are
+         overlay-only on some platforms — headless/macOS never paint them) -->
+    <div class="avatar-scroll-wrap" id="avatarScrollWrap">
+      <div class="avatar-grid" id="avatarGrid" style="display:none;">
+        <div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">Loading avatars…</div>
+      </div>
+      <div class="avatar-lamp" id="avatarLamp" aria-hidden="true"><div class="avatar-lamp-thumb" id="avatarLampThumb"></div></div>
     </div>
   </div>
 </div>
@@ -4214,6 +4243,7 @@
     document.getElementById('avatarFrame')?.addEventListener('click', async () => {
       document.getElementById('avatarPopupOverlay').classList.add('open');
       document.getElementById('avatarGrid').style.display = 'none'; // hidden until "Choose from" is clicked
+      updateAvatarLamp();
     });
     document.getElementById('avatarPopupOverlay')?.addEventListener('click', e => {
       if (!e.target.closest('#avatarPopup')) {
@@ -4261,6 +4291,56 @@
       }
       document.getElementById('avatarPopupOverlay').classList.remove('open');
     });
+
+    // t271: PC keyboard arrow-key scrolling for the collection grid.
+    // Any arrow key moves one row (64px avatar + 8px gap), PageUp/PageDown two
+    // rows, Home/End jump to top/bottom, Escape closes the popup. Document-level
+    // listener gated on the open popup so keys work regardless of focus; form
+    // fields are never hijacked.
+    const scrollGridByRows = (grid, rows) => {
+      const step = rows * 72;
+      const max  = grid.scrollHeight - grid.clientHeight;
+      grid.scrollTo({ top: Math.max(0, Math.min(max, grid.scrollTop + step)), behavior: 'smooth' });
+    };
+    document.getElementById('avatarGrid')?.addEventListener('scroll', updateAvatarLamp, { passive: true });
+    document.addEventListener('keydown', e => {
+      const overlay = document.getElementById('avatarPopupOverlay');
+      if (!overlay || !overlay.classList.contains('open')) return;
+      const t = e.target;
+      if (t && t !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      // Escape closes the popup regardless of whether the collection grid is
+      // currently shown (the popup may be in its two-button initial state).
+      if (e.key === 'Escape') { e.preventDefault(); overlay.classList.remove('open'); return; }
+      // Scroll keys only apply when the collection grid is visible.
+      const grid = document.getElementById('avatarGrid');
+      if (!grid || grid.style.display === 'none') return;
+      const row = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (row !== undefined) { e.preventDefault(); scrollGridByRows(grid, row); return; }
+      if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); scrollGridByRows(grid, e.key === 'PageUp' ? -2 : 2); return; }
+      if (e.key === 'Home') { e.preventDefault(); grid.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (e.key === 'End')  { e.preventDefault(); grid.scrollTo({ top: grid.scrollHeight - grid.clientHeight, behavior: 'smooth' }); return; }
+    });
+  }
+
+  /* t271: sync the custom scrollbar lamp with the grid scroll state. Called
+     on grid scroll (passive), after every collection render, and whenever the
+     popup/grid visibility changes. The lamp shows only when content overflows. */
+  function updateAvatarLamp() {
+    const grid  = document.getElementById('avatarGrid');
+    const wrap  = document.getElementById('avatarScrollWrap');
+    const lamp  = document.getElementById('avatarLamp');
+    const thumb = document.getElementById('avatarLampThumb');
+    if (!grid || !wrap || !lamp || !thumb) return;
+    const scrollable = grid.style.display !== 'none' && grid.scrollHeight > grid.clientHeight + 1;
+    wrap.classList.toggle('has-scroll', scrollable);
+    if (!scrollable) return;
+    const trackH = lamp.clientHeight;
+    if (trackH <= 0) return;
+    const thumbH = Math.max(24, Math.round(trackH * grid.clientHeight / grid.scrollHeight));
+    const maxTop = grid.scrollHeight - grid.clientHeight;
+    const top    = maxTop > 0 ? (grid.scrollTop / maxTop) * (trackH - thumbH) : 0;
+    thumb.style.height = thumbH + 'px';
+    thumb.style.top    = Math.round(top) + 'px';
   }
 
   async function loadBucketAvatars() {
@@ -4279,11 +4359,15 @@
     } catch (e) { console.warn('[avatar] collection list failed:', e); }
     if (!avatars) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">No avatars found in collection.</div>';
+      requestAnimationFrame(updateAvatarLamp);
       return;
     }
-    const imgs = avatars.filter(f => /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
+    // t271: include .jfif — the Qencode Profile_Picture folder mixes .jfif and
+    // .jpeg uploads; the old regex silently hid every .jfif (13 of 19 files).
+    const imgs = avatars.filter(f => /\.(jpe?g|jfif|png|webp|gif)$/i.test(f.name));
     if (!imgs.length) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-muted,#888);font-size:0.76rem;">No images in collection yet.</div>';
+      requestAnimationFrame(updateAvatarLamp);
       return;
     }
     grid.innerHTML = imgs.map(f => {
@@ -4300,6 +4384,14 @@
         document.getElementById('avatarPopupOverlay').classList.remove('open');
       });
     });
+    // t271: keyboard support — focus the grid on desktop so arrow keys work
+    // immediately (mobile stays tap-only, no focus steal).
+    grid.tabIndex = 0;
+    grid.setAttribute('aria-label', 'Avatar collection, scroll with arrow keys');
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      try { grid.focus({ preventScroll: true }); } catch (_) { /* older engines */ }
+    }
+    requestAnimationFrame(updateAvatarLamp);
   }
 
   function setAvatar(url) {
