@@ -12,6 +12,10 @@
 
 const WORKERS = {
   ruri:                  { base: 'https://ruri.bionmovies47.workers.dev',                  envPrefix: 'RURI' },
+  // t289: TMDB watch page backend (comments/ratings/reports over a SQLite
+  // Durable Object). forwardAuth passes the caller's own Supabase JWT through
+  // so the worker can verify the user server-side (token never stored).
+  'ruri-watch':          { base: 'https://ruri-watch.bionmovies47.workers.dev',            envPrefix: 'RURI_WATCH', forwardAuth: true },
   anikoto:               { base: 'https://anikoto.bionmovies47.workers.dev',               envPrefix: 'ANIKOTO' },
   'anikoto-proxy':       { base: 'https://anikoto-proxy.zeraf.workers.dev',                envPrefix: 'ANIKOTO_PROXY' },
   'ipapi-proxy':         { base: 'https://ipapi-proxy.bionmovies47.workers.dev',           envPrefix: 'IPAPI_PROXY' },

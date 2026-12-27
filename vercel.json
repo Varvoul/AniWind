@@ -113,6 +113,14 @@
       "destination": "/api/tmdb-proxy?supabase_search_path=:path*"
     },
     {
+      "source": "/api/watch",
+      "destination": "/api/tmdb-proxy?doc=watch"
+    },
+    {
+      "source": "/api/watch/:path*",
+      "destination": "/api/tmdb-proxy?watch_path=:path*"
+    },
+    {
       "source": "/api/anilist-proxy",
       "destination": "/api/tmdb-proxy?doc=anilist-proxy"
     },

@@ -51,6 +51,11 @@ const CF_DISPATCH = [
   // authed upstreams directly (they 401 without server-side creds).
   { param: 'alproxy_path',           worker: 'anilist-my-proxy' },
   { param: 'alscraper_path',         worker: 'anilist-scraper' },
+  // t289: TMDB watch page backend (comments/ratings/reports). The browser's
+  // own Supabase JWT rides in the Authorization header and is forwarded so
+  // the worker can verify the user server-side; responses are always no-store
+  // (per-user data must never land in a shared edge cache).
+  { param: 'watch_path',             worker: 'ruri-watch' },
 ];
 
 export default async function handler(req, res) {
@@ -115,7 +120,7 @@ export default async function handler(req, res) {
       if (req.method === 'OPTIONS') {
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
         return res.status(204).end();
       }
       const path = '/' + (Array.isArray(pathParam) ? pathParam.join('/') : String(pathParam).replace(/^\/+/, ''));
@@ -124,17 +129,25 @@ export default async function handler(req, res) {
       url.searchParams.delete(param);
       const qs = url.searchParams.toString();
       const fullPath = path + (qs ? '?' + qs : '');
+      // t289: ruri-watch is per-user — forward the caller's Authorization JWT
+      // and NEVER cache its responses in a shared edge cache.
+      const isWatch = worker === 'ruri-watch';
+      const fwdHeaders = {};
+      if (req.method !== 'GET') fwdHeaders['Content-Type'] = req.headers['content-type'] || 'application/json';
+      if (isWatch && req.headers.authorization) fwdHeaders['Authorization'] = req.headers.authorization;
       try {
         const upstream = await cfWorkerFetch(worker, fullPath, {
           signal: AbortSignal.timeout(15000),
           method: req.method,
-          headers: req.method !== 'GET' ? { 'Content-Type': req.headers['content-type'] || 'application/json' } : undefined,
+          headers: fwdHeaders,
           body: req.method !== 'GET' && req.method !== 'HEAD' ? (typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {})) : undefined,
         });
         const body = await upstream.text();
         const ct = upstream.headers.get('Content-Type') || 'application/json';
         res.setHeader('Content-Type', ct);
-        res.setHeader('Cache-Control', upstream.headers.get('Cache-Control') || 'public, max-age=60');
+        res.setHeader('Cache-Control', isWatch
+          ? 'no-store'
+          : (upstream.headers.get('Cache-Control') || 'public, max-age=60'));
         res.setHeader('Access-Control-Allow-Origin', '*');
         return res.status(upstream.status).send(body);
       } catch (e) {
