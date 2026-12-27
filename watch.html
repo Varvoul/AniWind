@@ -4607,6 +4607,8 @@ img { -webkit-user-drag: none; }
     }
 
     function wirePageVisibility() {
+      // player event pipeline (gate postMessages → progress/autonext/failover)
+      window.addEventListener('message', handlePlayerMessage);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           saveProgressLocal(false);

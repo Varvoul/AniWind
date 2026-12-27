@@ -63,6 +63,10 @@ const tvUrl = BASE + '/watch/tv/tmdb-tv-82873/the-kelly-clarkson-show/season/1/e
   check('avatar block swapped to user block', await page.$('#ceAvatar') !== null);
 
   /* ── rating (CF worker) ── */
+  await page.waitForFunction(() => {
+    const c = document.getElementById('ratingCard');
+    return c && c.style.display === 'block';
+  }, { timeout: 20000 }).catch(() => {});
   const beforeCount = parseInt((await page.textContent('#rtCount')).trim(), 10) || 0;
   const star4 = await page.$('#rtStars .rt-star[data-n="4"]');
   const bb = await star4.boundingBox();
@@ -79,16 +83,28 @@ const tvUrl = BASE + '/watch/tv/tmdb-tv-82873/the-kelly-clarkson-show/season/1/e
   /* ── settings → Supabase user_settings ── */
   await page.$eval('#tgAutoNext', el => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
-  await page.click('#tgAutoNext', { force: true });
-  await page.waitForTimeout(1600); // debounced save 600ms + network
+  await page.$eval('#tgAutoNext', el => el.click()); // programmatic (mouse clicks race the sticky layout)
+  await page.waitForTimeout(300);
+  const _probe1 = await page.evaluate(() => ({
+    on: document.getElementById('tgAutoNext').classList.contains('on'),
+    autoNext: window.__watchState.settings.autoNext,
+    loggedIn: !!window.__watchState.currentUser,
+  }));
+  console.log('  [probe] right after click:', JSON.stringify(_probe1));
+  await page.waitForTimeout(1300);
+  const _probe2 = await page.evaluate(() => ({
+    on: document.getElementById('tgAutoNext').classList.contains('on'),
+    autoNext: window.__watchState.settings.autoNext,
+  }));
+  console.log('  [probe] after save window:', JSON.stringify(_probe2));
   check('autoNext toggled on', await page.$eval('#tgAutoNext', el => el.classList.contains('on')));
 
   /* ── bookmark ── */
   await page.$eval('#addToListBtn', el => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
-  await page.click('#addToListBtn', { force: true });
+  await page.$eval('#addToListBtn', el => el.click());
   await page.waitForTimeout(400);
-  await page.click('#bookmarkDropdown .dropdown-item[data-status="watching"]', { force: true });
+  await page.$eval('#bookmarkDropdown .dropdown-item[data-status="watching"]', el => el.click());
   await page.waitForTimeout(2500); // 4s auto-close timer not waited; save happens immediately
   check('bookmark button becomes Edit List', (await page.textContent('#dropdownText')).trim() === 'Edit List', await page.textContent('#dropdownText'));
 
@@ -116,6 +132,13 @@ const tvUrl = BASE + '/watch/tv/tmdb-tv-82873/the-kelly-clarkson-show/season/1/e
   // postMessage the parent — the page's origin guard passes because the
   // message genuinely comes from the gate origin.
   const gateOrigin = new URL(await page.getAttribute('#playerFrame', 'src')).origin;
+  // page-side message recorder (independent of the IIFE handler)
+  await page.evaluate(() => {
+    window.__t289msgs = [];
+    window.addEventListener('message', ev => {
+      window.__t289msgs.push({ origin: ev.origin, type: ev.data && ev.data.type });
+    });
+  });
   const [popup] = await Promise.all([
     page.waitForEvent('popup', { timeout: 20000 }).catch(() => null),
     page.evaluate(o => window.open(o + '/favicon.ico', '_blank'), gateOrigin),
@@ -135,6 +158,8 @@ const tvUrl = BASE + '/watch/tv/tmdb-tv-82873/the-kelly-clarkson-show/season/1/e
     await popup.close();
   }
   check('progress event injected from gate origin', progressInjected);
+  const msgs = await page.evaluate(() => window.__t289msgs || []).catch(() => []);
+  console.log('  [probe] page received messages:', JSON.stringify(msgs.slice(0, 4)));
   await page.waitForTimeout(6000); // local save (2s) + flush (debounced 800ms)
   const lp = await page.evaluate(() => {
     const uid = JSON.parse(localStorage.getItem('sb-egschnqjjujcbxeuniop-auth-token') || '{}').user?.id || '';
