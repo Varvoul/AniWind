@@ -2755,6 +2755,15 @@ img { -webkit-user-drag: none; }
       if (now - S.lastProgressAt < 2000) return; // throttle local writes
       S.lastProgressAt = now;
       saveProgressLocal(false);
+      // DB cadence for logged-in users: first write lands immediately, then
+      // at most one upsert per PROGRESS_FLUSH_MS (60s) — plus forced flushes
+      // on pause/pagehide. Keeps Supabase load tiny on the free plan.
+      if (S.currentUser && window.supabaseClient) {
+        if (!S.progressRow || (now - (S.lastDbFlush || 0)) > CONFIG.PROGRESS_FLUSH_MS) {
+          S.lastDbFlush = now;
+          scheduleFlush();
+        }
+      }
     }
     function onPlaybackEnded() {
       saveProgressLocal(true);
