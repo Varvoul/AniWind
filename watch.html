@@ -4645,6 +4645,9 @@ img { -webkit-user-drag: none; }
       updateCommentsScope();
     }
 
+    // support/E2E handle (no secrets; mirrors S)
+    window.__watchState = S;
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', boot);
     } else {
