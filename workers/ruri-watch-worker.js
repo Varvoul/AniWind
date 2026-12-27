@@ -317,6 +317,15 @@ export class WatchStore {
         return Response.json({ ok: true });
       }
 
+      // ── ops: remove one rating (gate-protected; test/ops cleanup) ──────
+      case 'ratingDelete': {
+        const media = url.searchParams.get('media') || '';
+        const uid = url.searchParams.get('uid') || '';
+        if (!media || !uid) return Response.json({ ok: false, error: 'media and uid required' }, { status: 400 });
+        this.sql.exec(`delete from ratings where media_key = ?1 and user_id = ?2`, media, uid);
+        return Response.json({ ok: true });
+      }
+
       // ── rating aggregate (+ mine when a token is supplied) ──────────────
       case 'ratingGet': {
         const media = q.get('media') || '';
@@ -736,6 +745,17 @@ export default {
       const j = await r.json();
       if (j.ok) memCache.clear();
       return Response.json(j, { status: j.ok ? 200 : (r.status === 404 ? 404 : 400), headers: cors });
+    }
+
+    // ── ops rating cleanup (gate-only; NOT reachable without the proxy key) ──
+    if (inner.pathname === '/rating' && request.method === 'DELETE') {
+      const media = inner.searchParams.get('media') || '';
+      const uid = inner.searchParams.get('uid') || '';
+      const ns = env.WATCHSTORE;
+      const stub = ns.get(ns.idFromName('global'));
+      const r = await stub.fetch(new Request(`https://do/?action=ratingDelete&media=${encodeURIComponent(media)}&uid=${encodeURIComponent(uid)}`));
+      cacheDeletePrefix('rt:' + media);
+      return Response.json(await r.json(), { headers: cors });
     }
 
     // ── rating aggregate ──────────────────────────────────────────────────
