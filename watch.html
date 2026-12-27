@@ -3005,6 +3005,7 @@ img { -webkit-user-drag: none; }
         const raw = localStorage.getItem(CONFIG.LS.gateDead);
         if (raw) S.gateDead = JSON.parse(raw) || {};
       } catch {}
+      S._settingsLoaded = true;
       applySettingsToUI();
       // honor the saved gate selection (forward-only failover starts from it)
       const savedIdx = GATES.findIndex(g => g.key === S.settings.gate);
