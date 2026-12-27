@@ -1,0 +1,137 @@
+// t289_live_authed.js — LIVE battery 2: authed flows on production.
+// Pre-req: /tmp/t289_session.json (test user session from t289e).
+// Verifies: logged-in identity, rating persistence (worker), settings →
+// Supabase user_settings, bookmark, comment post, watch-progress row via a
+// REAL cross-origin postMessage from a vidlink.pro-origin page.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const BASE = 'https://ruristream.vercel.app';
+const sess = JSON.parse(fs.readFileSync('/tmp/t289_session.json', 'utf8'));
+let pass = 0, fail = 0;
+function check(name, cond, detail) {
+  if (cond) { pass++; console.log('PASS', name, detail !== undefined ? '(' + detail + ')' : ''); }
+  else { fail++; console.log('FAIL', name, detail !== undefined ? '(' + detail + ')' : ''); }
+}
+const tvUrl = BASE + '/watch/tv/tmdb-tv-82873/the-kelly-clarkson-show/season/1/episode/1';
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu'] });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+
+  const mkPage = async () => {
+    const p = await ctx.newPage();
+    await p.route('**/*', route => {
+      const u = route.request().url();
+      if (/vidlink\.pro|vidnest\.fun|vidfast\.vc|play\.xpass\.top|vidly\.pro|vidup\.to/.test(u) &&
+          !/ruristream/.test(u)) {
+        return route.fulfill({ status: 204, body: '' });
+      }
+      return route.continue();
+    });
+    const errors = [];
+    p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    p.on('console', m => {
+      if (m.type() === 'error' && !/net::|Failed to load resource|cross-origin|auth/i.test(m.text())) {
+        errors.push('console: ' + m.text());
+      }
+    });
+    p._errors = errors;
+    return p;
+  };
+
+  const page = await mkPage();
+  // seed the session into supabase-js localStorage
+  await page.goto(BASE + '/watch.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(({ token, refresh, uid, email }) => {
+    localStorage.setItem('sb-egschnqjjujcbxeuniop-auth-token', JSON.stringify({
+      access_token: token, token_type: 'bearer', expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      refresh_token: refresh, user: { id: uid, email, aud: 'authenticated', role: 'authenticated', app_metadata: { provider: 'email' }, user_metadata: { username: 't289tester' }, created_at: new Date().toISOString() },
+    }));
+  }, { token: sess.access_token, refresh: sess.refresh_token, uid: sess.user, email: sess.email });
+  await page.goto(tvUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(8000);
+
+  check('editor identity = test user', (await page.textContent('#casLine')).includes('t289tester'), await page.textContent('#casLine'));
+  check('avatar block swapped to user block', await page.$('#ceAvatar') !== null);
+
+  /* ── rating (CF worker) ── */
+  const beforeCount = parseInt((await page.textContent('#rtCount')).trim(), 10) || 0;
+  const star4 = await page.$('#rtStars .rt-star[data-n="4"]');
+  const bb = await star4.boundingBox();
+  await page.mouse.move(bb.x + bb.width * 0.75, bb.y + bb.height / 2); // right half = full 4 stars
+  await page.waitForTimeout(150);
+  await page.mouse.click(bb.x + bb.width * 0.75, bb.y + bb.height / 2);
+  await page.waitForTimeout(2500);
+  const afterCount = parseInt((await page.textContent('#rtCount')).trim(), 10) || 0;
+  check('rating count incremented', afterCount === beforeCount + 1, `${beforeCount} -> ${afterCount}`);
+  check('vote badge shows Your rating', (await page.textContent('#voteBadge')).includes('Your rating') || (await page.textContent('#rtThanks')).includes('Thanks'), await page.textContent('#voteBadge'));
+  check('stars filled (4)', await page.$$eval('#rtStars .rt-star i.fill-full', els => els.length) === 4,
+        String(await page.$$eval('#rtStars .rt-star i.fill-full', els => els.length)));
+
+  /* ── settings → Supabase user_settings ── */
+  await page.click('#tgAutoNext');
+  await page.waitForTimeout(1600); // debounced save 600ms + network
+  check('autoNext toggled on', await page.$eval('#tgAutoNext', el => el.classList.contains('on')));
+
+  /* ── bookmark ── */
+  await page.click('#addToListBtn');
+  await page.waitForTimeout(400);
+  await page.click('#bookmarkDropdown .dropdown-item[data-status="watching"]');
+  await page.waitForTimeout(2500); // 4s auto-close timer not waited; save happens immediately
+  check('bookmark button becomes Edit List', (await page.textContent('#dropdownText')).trim() === 'Edit List', await page.textContent('#dropdownText'));
+
+  /* ── comment post (worker) ── */
+  await page.fill('#commentInput', 't289 E2E check comment — please ignore. **bold** works @0:30 timeline');
+  await page.click('#commentSubmit');
+  await page.waitForTimeout(4000);
+  const firstCard = await page.$eval('#commentList .comment-card .cc-body', el => el.textContent);
+  check('comment appears at top', firstCard.includes('t289 E2E check comment'), firstCard.slice(0, 80));
+  check('comment bold parsed', await page.$eval('#commentList .comment-card .cc-body', el => !!el.querySelector('.cf-bold')));
+  check('comment timestamp pill', await page.$eval('#commentList .comment-card .cc-body', el => !!el.querySelector('.cf-time')));
+  check('comment count incremented', parseInt(await page.textContent('#commentCount'), 10) >= 1);
+
+  /* ── watch progress via REAL cross-origin postMessage ── */
+  // open a popup whose ORIGIN is vidlink.pro (the active gate), have it
+  // postMessage the parent — the page's origin guard passes because the
+  // message genuinely comes from the gate origin.
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup', { timeout: 20000 }).catch(() => null),
+    page.evaluate(() => window.open('https://vidlink.pro/favicon.ico', '_blank')),
+  ]);
+  let progressInjected = false;
+  if (popup) {
+    try {
+      await popup.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
+      await popup.evaluate(() => {
+        window.opener && window.opener.postMessage({
+          type: 'PLAYER_EVENT',
+          data: { event: 'timeupdate', currentTime: 617, duration: 2400, mediaType: 'tv', season: 1, episode: 1 },
+        }, 'https://ruristream.vercel.app');
+      });
+      progressInjected = true;
+    } catch (e) { console.log('popup inject failed:', e.message.slice(0, 100)); }
+    await popup.close();
+  }
+  check('progress event injected from gate origin', progressInjected);
+  await page.waitForTimeout(6000); // local save (2s) + flush (debounced 800ms)
+  const lp = await page.evaluate(() => {
+    const uid = JSON.parse(localStorage.getItem('sb-egschnqjjujcbxeuniop-auth-token') || '{}').user?.id || '';
+    return localStorage.getItem(`wp:${uid}:tv-82873:s1e1`);
+  });
+  check('local progress row written', !!lp && lp.includes('617'), lp ? lp.slice(0, 120) : 'missing');
+  check('episode 1 marked watched/current styling kept', await page.$eval('#epBody .ep-item.current', el => el.dataset.ep) === '1');
+
+  check('no page errors (authed)', page._errors.length === 0, JSON.stringify(page._errors.slice(0, 4)));
+
+  // session snapshot for the DB-verification step
+  const sessionState = await page.evaluate(async () => {
+    const sb = window.supabaseClient;
+    const { data } = await sb.auth.getSession();
+    return data.session ? { uid: data.session.user.id, jwt: data.session.access_token } : null;
+  });
+  fs.writeFileSync('/tmp/t289_session2.json', JSON.stringify(sessionState));
+  console.log('\nRESULT:', pass, 'PASS /', fail, 'FAIL');
+  await browser.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('HARNESS FAIL', e); process.exit(2); });
