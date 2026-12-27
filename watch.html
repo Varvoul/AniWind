@@ -1598,7 +1598,11 @@ img { -webkit-user-drag: none; }
 .tst i.tst-x:hover { color: rgba(255,255,255,0.85); }
 
 /* ═══ MOBILE / TABLET (≤1024px): single column serialization ═════════ */
+/* Top Ranking rides in the right sidebar on PC; on mobile it is re-serialized
+   under More Like This (owner mobile spec). Hidden on PC. */
+#rankMobileBand { display: none; }
 @media (max-width: 1024px) {
+  #rankMobileBand { display: block; }
   .watch-topbar { flex-wrap: wrap; }
   .watch-grid { flex-direction: column; gap: 20px; }
   .watch-grid, .watch-grid.swapped { display: flex; }
@@ -1925,7 +1929,7 @@ img { -webkit-user-drag: none; }
     </section>
 
     <!-- mobile-only Top Ranking (rides under More Like This; hidden on PC) -->
-    <section class="comments-band mlt-section" id="rankMobileBand" style="display:none;">
+    <section class="comments-band mlt-section" id="rankMobileBand">
       <div class="comments-inner">
         <div class="comments-main">
           <h2 class="mlt-heading">Top Ranking</h2>
