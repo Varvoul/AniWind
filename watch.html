@@ -280,10 +280,11 @@ img { -webkit-user-drag: none; }
   width: calc(50% - 3px);
   background: var(--btn-primary);
   border-radius: var(--radius-pill);
+  transform: translateX(100%);   /* default = List (second button) */
   transition: transform 0.28s cubic-bezier(.4,0,.2,1);
   z-index: 0;
 }
-.ep-view-toggle.grid-mode .vt-glider { transform: translateX(100%); }
+.ep-view-toggle.grid-mode .vt-glider { transform: translateX(0); }
 .ep-view-toggle button {
   position: relative;
   z-index: 1;
@@ -3623,6 +3624,19 @@ img { -webkit-user-drag: none; }
 
     function renderRanking(items, targetEl) {
       if (!targetEl) return;
+      if (!targetEl._rankWired) {
+        targetEl._rankWired = true;
+        targetEl.addEventListener('click', e => {
+          if (e.target.closest('.rank-genre')) return; // genre chip navigates itself
+          const card = e.target.closest('.rank-card[data-href]');
+          if (card) location.href = card.dataset.href;
+        });
+        targetEl.addEventListener('keydown', e => {
+          if (e.key !== 'Enter') return;
+          const card = e.target.closest('.rank-card[data-href]');
+          if (card) location.href = card.dataset.href;
+        });
+      }
       const slug = it => slugify(it.title);
       targetEl.innerHTML = items.map((it, i) => {
         const rank = i + 1;
@@ -3630,7 +3644,10 @@ img { -webkit-user-drag: none; }
         const year = (it.date || '').slice(0, 4);
         const seg = it.type === 'movie' ? 'movie' : 'tv';
         const infoHref = `/info/${seg}/tmdb-${seg}-${it.id}/${slug(it)}`;
-        return `<a class="rank-card" href="${infoHref}">
+        // NOTE: outer card is a DIV (nested <a> inside <a> gets split by the
+        // HTML parser, which ejected the genre chip out of the card); the
+        // card navigates via data-href + delegated click below.
+        return `<div class="rank-card" data-href="${infoHref}" role="link" tabindex="0" aria-label="${esc(it.title)}">
           ${it.backdrop ? `<span class="rank-bg" style="background-image:url('${it.backdrop}')"></span>` : ''}
           <span class="rank-num${top3 ? ' top3' : ''}">${rank}</span>
           <span class="rank-poster-wrap"><img src="${it.poster}" alt="${esc(it.title)}" loading="lazy"></span>
@@ -3642,10 +3659,10 @@ img { -webkit-user-drag: none; }
               <span class="sep">·</span><i class="fa-light fa-fire-flame-curved"></i>${Number(it.pop || 0).toLocaleString()}
             </span>
             <span style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-              ${it.genre ? `<a class="rank-genre" href="/${seg}/genre/${slugify(it.genre)}" onclick="event.stopPropagation();event.preventDefault();location.href=this.href;">${esc(it.genre)}</a>` : ''}
+              ${it.genre ? `<a class="rank-genre" href="/${seg}/genre/${slugify(it.genre)}">${esc(it.genre)}</a>` : ''}
             </span>
           </span>
-        </a>`;
+        </div>`;
       }).join('');
     }
 
