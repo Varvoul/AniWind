@@ -892,7 +892,7 @@ img { -webkit-user-drag: none; }
   transition: opacity 0.18s ease, transform 0.18s ease;
   z-index: 5;
 }
-.rt-star:hover .rt-label-pill { opacity: 1; transform: translateX(-50%) scale(1); }
+.rt-star:hover .rt-label-pill, .rt-star.pill-flash .rt-label-pill { opacity: 1; transform: translateX(-50%) scale(1); }
 .rt-hint { text-align: center; font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-meta); margin-top: 10px; }
 
 /* rating skeleton */
@@ -3412,16 +3412,16 @@ html, body { overflow-x: clip; }
     // t290: the reaction-name pill shows on hover AND on click/focus — on
     // touch devices there is no hover, so tapping a star flashes its label
     function flashStarLabel(n, ms = 1600) {
-      document.querySelectorAll('#rtStars .rt-label-pill').forEach(p => { p.style.opacity = '0'; });
+      // t290b3: class-based flash — inline opacity:none ever again, so the
+      // CSS :hover pill always works after any flash/hide
+      document.querySelectorAll('#rtStars .rt-label-pill').forEach(p => { p.style.opacity = ''; });
+      document.querySelectorAll('#rtStars .rt-star').forEach(b => b.classList.remove('pill-flash'));
       const btn = document.querySelector(`#rtStars .rt-star[data-n="${n}"]`);
       if (!btn) return;
-      const pill = btn.querySelector('.rt-label-pill');
-      if (!pill) return;
-      pill.style.opacity = '1';
-      pill.style.transform = 'translateX(-50%) scale(1)';
+      btn.classList.add('pill-flash');
       clearTimeout(btn._pillT);
       btn._pillT = setTimeout(() => {
-        if (!btn.matches(':hover')) { pill.style.opacity = '0'; pill.style.transform = 'translateX(-50%) scale(0.9)'; }
+        if (!btn.matches(':hover')) btn.classList.remove('pill-flash');
       }, ms);
     }
 
@@ -3496,7 +3496,9 @@ html, body { overflow-x: clip; }
       });
     }
     function hideVoteLabels() {
-      document.querySelectorAll('#rtStars .rt-label-pill').forEach(p => { p.style.opacity = '0'; });
+      // t290b3: clear inline opacity (CSS keeps pills hidden unless hover/flash)
+      document.querySelectorAll('#rtStars .rt-label-pill').forEach(p => { p.style.opacity = ''; });
+      document.querySelectorAll('#rtStars .rt-star').forEach(b => b.classList.remove('pill-flash'));
     }
 
     function watchApi(path, opts = {}) {
