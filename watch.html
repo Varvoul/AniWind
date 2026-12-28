@@ -203,6 +203,9 @@ img { -webkit-user-drag: none; }
   }
   .left-area .comments-band { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; order: 3; }
   .left-area .mlt-section { order: 4; }
+  /* basis 0% — the player col grows to fill the remaining row and can never
+     wrap UNDER the episodes sidebar on narrow desktops (t291 live finding) */
+  .left-area .main-col { flex: 1 1 0%; min-width: 0; }
 }
 
 /* ═══ EPISODES SIDE-BAR ═══════════════════════════════════════════════ */
