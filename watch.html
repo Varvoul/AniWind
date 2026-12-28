@@ -187,6 +187,24 @@ img { -webkit-user-drag: none; }
 /* expand/collapse: hide whichever side currently holds the show details */
 .watch-grid.expanded .detail-side { display: none; }
 
+/* t291: left-area wraps [episodes + main body + comments + MLT] so on PC the
+   comments/MLT start right below the player — top-aligned with the right
+   sidebar's Top Ranking (owner layout sketch); mobile dissolves the wrapper
+   back into the flat serialization (see the ≤1024px block) */
+@media (min-width: 1025px) {
+  .left-area {
+    flex: 1 1 auto;
+    min-width: 0;
+    order: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 18px;
+  }
+  .left-area .comments-band { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; order: 3; }
+  .left-area .mlt-section { order: 4; }
+}
+
 /* ═══ EPISODES SIDE-BAR ═══════════════════════════════════════════════ */
 .ep-panel {
   background: var(--bg-card);
@@ -352,19 +370,25 @@ img { -webkit-user-drag: none; }
   width: 20px;
   text-align: center;
 }
-/* unwatched hover — t290: brighter */
-.ep-item:hover { background: rgba(66,153,225,0.22); border-color: rgba(66,153,225,0.5); transform: translateX(2px); }
+/* unwatched hover — BLUE slide (t291: clearly separate from the watched
+   GOLD hover so users can tell watched/unwatched apart on every device) */
+.ep-item:hover { background: rgba(66,153,225,0.22); border-color: rgba(66,153,225,0.55); transform: translateX(3px); }
+.ep-item:hover .ep-icon { opacity: 1; }
 /* current (playing) */
 .ep-item.current {
   background: linear-gradient(90deg, rgba(43,108,176,0.28) 0%, rgba(43,108,176,0.10) 100%);
   border-color: var(--btn-primary);
 }
 .ep-item.current .ep-txt { color: #fff; font-weight: 600; }
-/* watched — distinct but on-palette (gold tint) */
-.ep-item.watched { background: rgba(236,201,75,0.10); border-color: rgba(236,201,75,0.28); }
+/* watched — distinct but on-palette (gold tint, slightly stronger t291) */
+.ep-item.watched { background: rgba(236,201,75,0.14); border-color: rgba(236,201,75,0.32); }
 .ep-item.watched .ep-txt { color: var(--accent-gold); }
-/* t290: watched hover = DARKER (distinct from unwatched hover) */
-.ep-item.watched:hover { background: rgba(120,96,16,0.34); border-color: rgba(236,201,75,0.55); transform: translateX(2px); }
+/* t291: watched hover = GOLD slide — unmistakably different from the blue
+   unwatched hover; grid chips get the same distinction */
+.ep-item.watched:hover { background: rgba(120,96,16,0.44); border-color: rgba(236,201,75,0.75); transform: translateX(3px); }
+.ep-item.watched:hover .ep-icon { opacity: 1; }
+.ep-body.grid-view .ep-item.watched:hover { background: rgba(120,96,16,0.44); border-color: rgba(236,201,75,0.75); }
+.ep-body.grid-view .ep-item:hover { background: rgba(66,153,225,0.22); border-color: rgba(66,153,225,0.55); }
 .ep-item.watched .ep-icon { color: var(--accent-gold); }
 /* search matches — cool ring, distinct from watched + default */
 .ep-item.search-hit { background: rgba(107,190,255,0.14); border-color: rgba(107,190,255,0.55); box-shadow: 0 0 0 1px rgba(107,190,255,0.25) inset; }
@@ -732,7 +756,6 @@ img { -webkit-user-drag: none; }
 .dc-tag { font-size: 0.62rem; font-weight: 700; font-family: var(--font-meta); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-medium); color: var(--text-muted); }
 .dc-tag.hd { background: var(--btn-primary); border-color: var(--btn-primary); color: #fff; }
 .dc-tag.cert { border-color: rgba(236,201,75,0.45); color: var(--accent-gold); }
-.dc-kind { font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-meta); }
 .dc-desc-wrap { position: relative; margin-top: 12px; }
 .dc-desc {
   font-size: 0.78rem;
@@ -781,6 +804,9 @@ img { -webkit-user-drag: none; }
 .dc-grid .row-pair .row b { display: block; margin-bottom: 3px; }
 .dc-grid .row b { color: var(--text-secondary); font-weight: 600; margin-right: 5px; }
 .dc-grid .row-pair .row b { margin-right: 0; }
+/* t291: full-width label rows for the pill fields (Genres/Studio/Cast) —
+   label on its own line so the pills get the whole card width */
+.dc-grid .row-block > b { display: block; margin-bottom: 4px; margin-right: 0; }
 .dc-grid .row .val { color: var(--text-primary); word-break: break-word; }
 .dc-grid .row .val a { color: var(--text-primary); border-bottom: 1px dotted rgba(255,255,255,0.25); }
 .dc-grid .row .val a:hover { color: var(--accent-blue); border-color: var(--accent-blue); }
@@ -799,6 +825,15 @@ img { -webkit-user-drag: none; }
 }
 /* t290: hover = border highlight only — font stays white, no bg fill */
 .genre-tag:hover { border-color: var(--accent-blue); color: #fff; transform: none; }
+/* t291: pills never break mid-name — a long studio name wraps AS A WHOLE
+   pill to the next line (the Fuji Television Network bug); a name too wide
+   for the whole column ellipsizes instead of overflowing the card */
+.dc-grid .genre-tag, .dc-grid .cast-pill {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 .cast-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .cast-pill {
   font-size: 0.66rem;
@@ -997,22 +1032,12 @@ img { -webkit-user-drag: none; }
   margin: 0 auto;
   padding: 0 var(--content-padding) 8px;
 }
-/* comments band: t290 the empty spacer sits on the RIGHT so the comment
-   (and MLT) content spans [episodes sidebar → main body end] exactly like
-   the anikoto layout; swapped mode mirrors it (spacer = right column width) */
+/* t291: comments + MLT now live INSIDE the watch-grid left area (below
+   episodes+player) so on PC they start under the player — top-aligned with
+   the right sidebar (details → rating → Top Ranking) instead of appearing
+   below the whole right column; the old spacer column is gone entirely */
 .comments-inner { display: flex; gap: 18px; }
 .comments-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.comments-spacer { flex: 0 0 var(--detail-width); order: 2; }
-.comments-main { order: 1; }
-@media (min-width: 1025px) {
-  /* keep the comment band clear of the right sidebar column:
-     when the details sidebar is hidden (expand) the spacer collapses too */
-  .comments-band.expanded-mode .comments-spacer { display: none; }
-}
-/* swapped layout: episodes sit on the RIGHT → spacer matches their width */
-@media (min-width: 1025px) {
-  .comments-band.swapped-mode .comments-spacer { flex: 0 0 var(--ep-width); }
-}
 .comments-title {
   font-family: var(--font-title);
   font-size: 1.35rem;
@@ -1063,6 +1088,20 @@ img { -webkit-user-drag: none; }
 .ceditor-main { flex: 1; min-width: 0; }
 .cas { font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-meta); margin-bottom: 8px; }
 .cas b { color: var(--accent-blue); font-weight: 700; }
+/* t291: the inline Sign in button used browser-default styles (gray fill +
+   black border) and was unreadable on the dark theme — now a proper link */
+.cas button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cas button:hover { color: #fff; }
 .cbox {
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
@@ -1750,7 +1789,11 @@ html, body { overflow-x: clip; }
   .gate-arrow { display: none; }
   .breadcrumb-strip { flex-wrap: wrap; }
   .comments-inner { flex-direction: column; }
-  .comments-spacer { display: none !important; }
+  /* t291: the left-area wrapper dissolves on mobile — the page serializes
+     exactly like before (main → episodes → details → comments → MLT) */
+  .left-area { display: contents; }
+  .watch-grid .comments-band { order: 4; max-width: none; margin: 0; padding: 0; }
+  .watch-grid .mlt-section { order: 5; }
   /* t290: season cards a bit smaller on mobile/tablet */
   .seasons-scroll { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; -webkit-overflow-scrolling: touch; }
   /* t290: rules/report modals always centered, never off-screen */
@@ -1768,6 +1811,8 @@ html, body { overflow-x: clip; }
   .rt-star .half-mask i { width: 30px; }
   .comment-card { padding: 12px 8px; }
   .replies-box { margin-left: 14px; }
+  /* t291: submit button a touch smaller for phones */
+  .csubmit { padding: 6px 16px; font-size: 0.72rem; }
   /* t290: the whole control row fits ONE line like the anikoto mobile bar */
   .pc-row { flex-wrap: nowrap; margin-top: 10px; }
   .pc-left, .pc-right { flex-wrap: nowrap; gap: 6px; }
@@ -1833,6 +1878,7 @@ html, body { overflow-x: clip; }
 
     <!-- [ Left sidebar | Main body | Right sidebar ] -->
     <div class="watch-grid" id="watchGrid">
+      <div class="left-area">
 
       <!-- ═══ EPISODES SIDE-BAR ═══ -->
       <aside class="ep-side" id="epSide">
@@ -1951,44 +1997,9 @@ html, body { overflow-x: clip; }
         </section>
       </div>
 
-      <!-- ═══ DETAILS SIDE-BAR ═══ -->
-      <aside class="detail-side" id="detailSide">
-        <div class="details-card" id="detailsCard">
-          <div class="sk-ep-row" style="height:165px;"></div>
-        </div>
-
-        <div class="rating-card" id="ratingCard" style="display:none;">
-          <div class="rating-top">
-            <div class="rt-score">
-              <i class="fa-solid fa-star"></i>
-              <span class="big" id="rtTmdb">—</span><span class="of10" id="rtTmdbOf">/10</span>
-              <span class="dot">·</span>
-              <span class="cnt" id="rtCount">0 ratings</span>
-            </div>
-            <span class="vote-badge" id="voteBadge">Vote Now</span>
-          </div>
-          <div class="rt-question" id="rtQuestion">How was this show?</div>
-          <div class="rt-thanks" id="rtThanks">Thanks for rating!</div>
-          <div class="rt-stars" id="rtStars"></div>
-          <div class="rt-hint" id="rtHint">Click a star to rate</div>
-        </div>
-        <div class="sk-rating" id="ratingSkeleton"></div>
-
-        <div class="rank-section" id="rankSection">
-          <h3 class="rank-heading">Top Ranking</h3>
-          <div class="rank-list" id="rankList">
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <!-- ═══ COMMENTS (left-sidebar + main-body width) ═══ -->
+    <!-- ═══ COMMENTS (left-area: under the player, beside Top Ranking) ═══ -->
     <section class="comments-band" id="commentsBand">
       <div class="comments-inner">
-        <div class="comments-spacer" aria-hidden="true"></div>
         <div class="comments-main" id="commentsMain">
           <h2 class="comments-heading">Comments</h2>
           <div class="cnote">
@@ -2054,10 +2065,9 @@ html, body { overflow-x: clip; }
       </div>
     </section>
 
-    <!-- ═══ MORE LIKE THIS (below comments, main-body width) ═══ -->
+    <!-- ═══ MORE LIKE THIS (below comments, inside left-area) ═══ -->
     <section class="comments-band mlt-section" id="mltBand">
       <div class="comments-inner">
-        <div class="comments-spacer mlt-spacer" aria-hidden="true"></div>
         <div class="comments-main" id="mltMain">
           <h2 class="mlt-heading">More Like This</h2>
           <div class="mlt-grid" id="mltGrid">
@@ -2071,8 +2081,43 @@ html, body { overflow-x: clip; }
         </div>
       </div>
     </section>
+      </div><!-- /left-area (t291) -->
 
-    <!-- mobile-only Top Ranking (rides under More Like This; hidden on PC) -->
+      <!-- ═══ DETAILS SIDE-BAR -->
+      <aside class="detail-side" id="detailSide">
+        <div class="details-card" id="detailsCard">
+          <div class="sk-ep-row" style="height:165px;"></div>
+        </div>
+
+        <div class="rating-card" id="ratingCard" style="display:none;">
+          <div class="rating-top">
+            <div class="rt-score">
+              <i class="fa-solid fa-star"></i>
+              <span class="big" id="rtTmdb">—</span><span class="of10" id="rtTmdbOf">/10</span>
+              <span class="dot">·</span>
+              <span class="cnt" id="rtCount">0 ratings</span>
+            </div>
+            <span class="vote-badge" id="voteBadge">Vote Now</span>
+          </div>
+          <div class="rt-question" id="rtQuestion">How was this show?</div>
+          <div class="rt-thanks" id="rtThanks">Thanks for rating!</div>
+          <div class="rt-stars" id="rtStars"></div>
+          <div class="rt-hint" id="rtHint">Click a star to rate</div>
+        </div>
+        <div class="sk-rating" id="ratingSkeleton"></div>
+
+        <div class="rank-section" id="rankSection">
+          <h3 class="rank-heading">Top Ranking</h3>
+          <div class="rank-list" id="rankList">
+            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- mobile-only Top Ranking    <!-- mobile-only Top Ranking (rides under More Like This; hidden on PC) -->
     <section class="comments-band mlt-section" id="rankMobileBand">
       <div class="comments-inner">
         <div class="comments-main">
@@ -2605,9 +2650,11 @@ html, body { overflow-x: clip; }
       if (S.viewMode === 'grid' && !isMovie) {
         return `<div class="${classes.join(' ')}" data-ep="${esc(ep.ep)}"><span class="ep-txt">${esc(String(ep.ep).padStart(2, '0'))}</span></div>`;
       }
+      // t291: watched episodes carry a gold check icon so watched/unwatched
+      // are distinguishable at rest AND on hover (owner point 5)
       const icon = isCurrent
         ? '<i class="fa-solid fa-circle-pause"></i>'
-        : '<i class="fa-solid fa-circle-play"></i>';
+        : (watched ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-solid fa-circle-play"></i>');
       return `<div class="${classes.join(' ')}" data-ep="${esc(ep.ep)}">
         <span class="ep-txt">${esc(epTitleOf(ep))}</span>
         <span class="ep-icon">${icon}</span>
@@ -3204,6 +3251,11 @@ html, body { overflow-x: clip; }
         ? `<div class="row"><b>${label}</b><span class="val">${value}</span></div>`
         : `<div class="row"><b>${label}</b><span class="val">${esc(value)}</span></div>`;
     }
+    // t291: label-on-its-own-line row for the pill fields — the pills get
+    // the full card width so long studio names never fight the label column
+    function rowBlock(label, html) {
+      return `<div class="row row-block"><b>${label}</b><span class="val">${html}</span></div>`;
+    }
 
     /* t290: season name from the release month — Winter (Dec-Feb), Spring
        (Mar-May), Summer (Jun-Aug), Fall (Sep-Nov) — accurate for movies
@@ -3294,10 +3346,10 @@ html, body { overflow-x: clip; }
       rows += row('Country', countryList.length ? [...new Set(countryList)].join(', ') : NA);
       if (genres.length) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
-        rows += row('Genres', `<div class="genre-tags">${genres.map(g =>
-          `<a class="genre-tag" href="/${seg}/genre/${slugify(g.name)}">${esc(g.name)}</a>`).join('')}</div>`, true);
+        rows += rowBlock('Genres', `<div class="genre-tags">${genres.map(g =>
+          `<a class="genre-tag" href="/${seg}/genre/${slugify(g.name)}">${esc(g.name)}</a>`).join('')}</div>`);
       } else {
-        rows += row('Genres', NA);
+        rows += rowBlock('Genres', esc(NA));
       }
       if (d.status) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
@@ -3327,12 +3379,18 @@ html, body { overflow-x: clip; }
       } else {
         rows += row('Runtime', d.runtime ? fmtDuration(d.runtime) : NA);
       }
+      // t291: Original Language | Spoken Languages side-by-side (same pair
+      // layout as Title | Original and Date | Premiered)
+      let origLang = NA;
       try {
         const langDn = new Intl.DisplayNames(['en'], { type: 'language' });
-        rows += row('Original Language', d.original_language ? (langDn.of(d.original_language) || d.original_language) : NA);
-      } catch { rows += row('Original Language', d.original_language || NA); }
+        origLang = d.original_language ? (langDn.of(d.original_language) || d.original_language) : NA;
+      } catch { origLang = d.original_language || NA; }
       const spoken = (d.spoken_languages || []).map(l => l.english_name || l.name).filter(Boolean);
-      rows += row('Spoken Languages', spoken.length ? [...new Set(spoken)].join(', ') : NA);
+      rows += `<div class="row-pair">` +
+        `<div class="row"><b>Original Language</b><span class="val">${esc(origLang)}</span></div>` +
+        `<div class="row"><b>Spoken Languages</b><span class="val">${esc(spoken.length ? [...new Set(spoken)].join(', ') : NA)}</span></div>` +
+        `</div>`;
       if (S.type === 'tv') {
         const networks = (d.networks || []).map(n => n.name).filter(Boolean);
         rows += row('Network' + (networks.length > 1 ? 's' : ''), networks.length ? networks.join(', ') : NA);
@@ -3341,10 +3399,10 @@ html, body { overflow-x: clip; }
       }
       if (studios.length) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
-        rows += row('Studio' + (studios.length > 1 ? 's' : ''), studios.map(s =>
-          `<a class="genre-tag" href="/${seg}/studio/${slugify(s)}">${esc(s)}</a>`).join(' '), true);
+        rows += rowBlock('Studio' + (studios.length > 1 ? 's' : ''), studios.map(s =>
+          `<a class="genre-tag" href="/${seg}/studio/${slugify(s)}">${esc(s)}</a>`).join(' '));
       } else {
-        rows += row(S.type === 'tv' ? 'Studios' : 'Studio', NA);
+        rows += rowBlock(S.type === 'tv' ? 'Studios' : 'Studio', esc(NA));
       }
       // t290: score shows the TMDB score only (vote count removed)
       rows += row('Score', d.vote_average
@@ -3352,8 +3410,8 @@ html, body { overflow-x: clip; }
         : NA, true);
       if (d.popularity) rows += row('Popularity', '#' + Number(d.popularity).toLocaleString('en-US', { maximumFractionDigits: 0 }));
       else rows += row('Popularity', NA);
-      if (cast.length) rows += row('Cast', `<div class="cast-pills">${cast.map(c => `<span class="cast-pill">${esc(c)}</span>`).join('')}</div>`, true);
-      else rows += row('Cast', NA);
+      if (cast.length) rows += rowBlock('Cast', `<div class="cast-pills">${cast.map(c => `<span class="cast-pill">${esc(c)}</span>`).join('')}</div>`);
+      else rows += rowBlock('Cast', esc(NA));
 
       $('detailsCard').innerHTML = `
         <div class="dc-hero">
@@ -3366,7 +3424,6 @@ html, body { overflow-x: clip; }
               <span class="dc-tag">${S.type === 'movie' ? 'Movie' : 'TV'}</span>
               <span class="dc-tag cert">${esc(cert || 'N/A')}</span>
             </div>
-            <div class="dc-kind">${S.type === 'movie' ? 'Movie' : 'TV Show'}</div>
           </div>
         </div>
         ${d.overview ? `
@@ -3462,6 +3519,11 @@ html, body { overflow-x: clip; }
 
     function wireStars() {
       const wrap = $('rtStars');
+      // t291: wire ONCE — loadRating() runs on every data/auth change and
+      // re-attaching the wrap listeners made every star click fire twice
+      // (double POST /rate + double toast)
+      if (wrap._wired) return;
+      wrap._wired = true;
       wrap.addEventListener('mousemove', e => {
         const btn = e.target.closest('.rt-star');
         if (!btn) return;
@@ -3564,8 +3626,11 @@ html, body { overflow-x: clip; }
       $('rtCount').textContent = `${S.rating.count} ${S.rating.count === 1 ? 'rating' : 'ratings'}`;
       const voted = !!(S.rating.mine && S.rating.mine > 0);
       $('voteBadge').textContent = voted ? 'Your rating' : 'Vote Now';
-      $('rtThanks').classList.toggle('show', voted && S.rating.justVoted);
-      $('rtQuestion').style.display = voted && S.rating.justVoted ? 'none' : 'block';
+      // t291: the thanks line shows ONCE (first vote only) and auto-hides;
+      // changing the rating never brings it back and the 15s poll can no
+      // longer re-toggle it (the flicker bug)
+      $('rtThanks').classList.toggle('show', !!S.rating.showThanks);
+      $('rtQuestion').style.display = voted ? 'none' : 'block';
       paintStars(S.rating.mine || 0);
     }
 
@@ -3577,13 +3642,22 @@ html, body { overflow-x: clip; }
         });
         const j = await res.json();
         if (j && j.ok) {
+          // t291: decide BEFORE overwriting mine — the thanks line and the
+          // 'Thanks for rating!' toast fire on the FIRST vote only; a
+          // rating change toasts 'Your rating was updated!' with no line
+          const firstVote = !(S.rating.mine && S.rating.mine > 0);
           S.rating.mine = stars;
-          S.rating.justVoted = true;
           const r2 = await watchApi(`/rating?media=${encodeURIComponent(mediaKey())}`).then(r => r.json());
           if (r2 && r2.ok) { S.rating.count = r2.count || S.rating.count; S.rating.avg10 = r2.avg10; }
-          updateRatingUI();
-          toast('Thanks for rating!', 'success');
-          setTimeout(() => { S.rating.justVoted = false; updateRatingUI(); }, 4000);
+          if (firstVote) {
+            S.rating.showThanks = true;
+            updateRatingUI();
+            clearTimeout(S.rating._thanksT);
+            S.rating._thanksT = setTimeout(() => { S.rating.showThanks = false; updateRatingUI(); }, 4000);
+          } else {
+            updateRatingUI();
+          }
+          toast(firstVote ? 'Thanks for rating!' : 'Your rating was updated!', 'success');
         } else {
           toast(j.error || 'Could not save your rating', 'error');
         }
@@ -3980,7 +4054,8 @@ html, body { overflow-x: clip; }
       } catch {}
       return 4;
     }
-    const MLT_ROWS = 4;          // owner spec: four complete rows
+    const MLT_ROWS = 10;         // t291 owner spec: TEN complete rows on
+                                 // every viewport (portrait/landscape/desktop)
     async function loadMoreLikeThis() {
       const d = S.data;
       const grid = $('mltGrid');
@@ -4007,7 +4082,7 @@ html, body { overflow-x: clip; }
         date: r.release_date || r.first_air_date || '',
       });
       const push = (items, r) => {
-        if (!r || items.length >= 60) return;
+        if (!r || items.length >= 100) return;
         if (!r.title && !r.name) return;
         if (r.id === selfId) return;
         if (items.some(x => x.id === r.id)) return;
@@ -4021,7 +4096,7 @@ html, body { overflow-x: clip; }
         // 2. discover top-up: recent-years window, popularity desc (2 pages)
         const dateKey = S.type === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte';
         const minYear = mltMinYear();
-        for (const page of [1, 2]) {
+        for (let page = 1; page <= 5 && pool.length < 100; page++) {
           const url = `${CONFIG.TUMI}/discover/${S.type}?with_genres=${genreIds.join(',')}&sort_by=popularity.desc&${dateKey}=${minYear}-01-01&include_adult=false&language=en-US&page=${page}`;
           const j = await fetchJson(url);
           (j.results || []).forEach(r => push(pool, r));
@@ -5217,9 +5292,9 @@ html, body { overflow-x: clip; }
         }
         $('commentSubmit').disabled = false;
         const open = $('cLoginOpen');
-        if (open) open.addEventListener('click', () => {
+        if (open && !open._wired) { open._wired = true; open.addEventListener('click', () => {
           if (typeof window.openLoginModal === 'function') window.openLoginModal();
-        });
+        }); }
       }
     }
 
