@@ -1782,6 +1782,12 @@ html, body { overflow-x: clip; }
   .pc-right .btn-report span, .pc-right .btn-bookmark span { display: none; }
   .pc-right .btn-bookmark .dropdown-arrow { display: none !important; }
   .pc-right .btn-report, .pc-right .btn-bookmark { padding: 7px 9px; }
+  /* t290b5 (live-verify): the full control set was 20px too wide for 390px
+     phones — one more compaction step keeps ONE fully-visible row */
+  .toggle-item { gap: 3px; }
+  .toggle-item .tg-label { font-size: 0.58rem; }
+  .pc-left { gap: 4px; }
+  .tg-action { padding: 3px 5px; font-size: 0.62rem; }
   .info-toast { white-space: normal; max-width: calc(100vw - 32px); }
 }
   </style>
