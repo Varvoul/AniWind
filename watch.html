@@ -442,61 +442,56 @@ img { -webkit-user-drag: none; }
   margin-top: 12px;
   flex-wrap: wrap;
 }
+/* t293: player controls rebuilt anikoto-style — ONE transparent chip per
+   control holding [icon + text] together (no separate switch pill: the pill
+   was 26-34px wide and squeezed/wrapped the labels on phones). State is
+   shown by swapping the icon (square -> check) and lighting the label, the
+   way anikoto's #controls .ctrl check buttons do. Chips stay on one row,
+   icon and text vertically centered (align-items:center on inline-flex). */
 .pc-left, .pc-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.toggle-item { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+.toggle-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.toggle-item .tg-ico { font-size: 0.78rem; color: var(--text-muted); transition: color var(--transition-fast); flex-shrink: 0; }
 .toggle-item .tg-label { font-size: 0.72rem; font-weight: 600; font-family: var(--font-meta); color: var(--text-secondary); transition: color var(--transition-fast); }
-.toggle-item:hover .tg-label { color: #fff; }
-.tg-switch {
-  position: relative;
-  width: 34px;
-  height: 18px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-input);
-  border: 1px solid var(--border-medium);
-  transition: background 0.25s ease, border-color 0.25s ease;
-  flex-shrink: 0;
-}
-.tg-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  transition: transform 0.25s cubic-bezier(.4,0,.2,1), background 0.25s ease;
-}
-.toggle-item.on .tg-switch { background: var(--btn-primary); border-color: var(--btn-primary); }
-.toggle-item.on .tg-switch::after { transform: translateX(16px); background: #fff; }
-/* the ON state shows the right-sign tick mark inside the knob */
-.toggle-item.on .tg-switch::before {
-  content: '\f00c';
-  font-family: 'Font Awesome 6 Free';
-  font-weight: 900;
-  position: absolute;
-  right: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.5rem;
-  color: #fff;
-}
+.toggle-item:hover .tg-label, .toggle-item:hover .tg-ico { color: #fff; }
+/* anikoto state language: OFF = hollow square (muted), ON = filled check-square (accent) + white label */
+.toggle-item .tg-ico-on { display: none; color: var(--btn-primary); }
+.toggle-item.on .tg-ico-on { display: inline-block; }
+.toggle-item.on .tg-ico-off { display: none; }
+.toggle-item.on .tg-label { color: #fff; }
 .toggle-item.disabled { opacity: 0.45; pointer-events: none; }
-/* t290: Prev / Next are plain action buttons (no toggle switches) */
+/* t290: Prev / Next are plain action chips styled EXACTLY like the toggles
+   (transparent, icon+text, vertically centered) so the whole bar reads as
+   one anikoto-style control strip; TV only, hidden on movies */
 .tg-action {
   display: none;
-  background: var(--bg-card);
-  border: 1px solid var(--border-medium);
+  background: transparent;
+  border: none;
   color: var(--text-secondary);
-  border-radius: 8px;
-  padding: 5px 11px;
+  border-radius: 0;
+  padding: 0 2px;
   font-size: 0.72rem;
+  font-weight: 600;
   font-family: var(--font-meta);
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
 }
+.tg-action i { font-size: 0.78rem; color: var(--text-muted); transition: color var(--transition-fast); }
 .tg-action.show { display: inline-flex; align-items: center; gap: 6px; }
-.tg-action:hover { background: var(--btn-primary); color: #fff; border-color: var(--btn-primary); }
+.tg-action:hover { background: transparent; color: #fff; border-color: transparent; }
+.tg-action:hover i { color: #fff; }
 .tg-action:disabled { opacity: 0.4; pointer-events: none; }
 
 .pc-right .btn-bookmark,
@@ -666,7 +661,9 @@ img { -webkit-user-drag: none; }
   white-space: nowrap;
 }
 .info-toast.show { opacity: 1; transform: translateY(0); }
-.auto-next-wrap { position: relative; }
+/* t293: flex so the Auto Next chip inside is baseline-free and its icon/text
+   sit on the exact same 1px top line as the other chips in the row */
+.auto-next-wrap { position: relative; display: inline-flex; align-items: center; }
 
 /* ── Watch More Seasons (main body, tv only) ─────────────────────────── */
 .seasons-section { margin-top: 22px; display: none; }
@@ -1474,6 +1471,17 @@ img { -webkit-user-drag: none; }
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px;
 }
+/* t293 owner spec: on COMPUTERS the MLT grid is a fixed 7 columns (4 rows
+   capped in JS) — the old auto-fill(150px) resolved to up to 11 columns on
+   wide full-width rows, which the owner does not want. Bigger displays get
+   8 columns, so the count scales with screen size: 7 -> 8. Phones/tablets
+   (<=1024px, 10-row mobile spec) keep the responsive auto-fill below. */
+@media (min-width: 1025px) {
+  .mlt-grid { grid-template-columns: repeat(7, 1fr); }
+}
+@media (min-width: 1440px) {
+  .mlt-grid { grid-template-columns: repeat(8, 1fr); }
+}
 /* t290: card UI ported 1:1 from index.html "Recently Completed"
    (show-card-grid) — quality badge TL, score badge TR with star,
    play overlay on hover, gradient info strip at the bottom */
@@ -1757,16 +1765,15 @@ html, body { overflow-x: clip; }
 @media (min-width: 1025px) and (max-width: 1599px) {
   :root { --ep-width: min(360px, 19.5vw); --detail-width: min(416px, 22.5vw); }
 }
-/* t290b2: the whole control row keeps ONE line on every computer width */
+/* t290b2/t293: the whole control row keeps ONE line on every computer width */
 @media (min-width: 1025px) and (max-width: 1650px) {
   .pc-row { flex-wrap: nowrap; gap: 8px; }
   .pc-left, .pc-right { flex-wrap: nowrap; gap: 7px; }
-  .toggle-item { gap: 4px; }
-  .toggle-item .tg-label { font-size: 0.62rem; }
-  .toggle-item .tg-label i { margin-right: 2px !important; }
-  .tg-switch { width: 26px; height: 15px; }
-  .tg-switch::after { width: 10px; height: 10px; }
-  .tg-action { padding: 4px 7px; font-size: 0.66rem; gap: 4px; }
+  .toggle-item { gap: 4px; padding: 0 1px; }
+  .toggle-item .tg-ico { font-size: 0.7rem; }
+  .toggle-item .tg-label { font-size: 0.66rem; }
+  .tg-action { padding: 0 1px; font-size: 0.66rem; gap: 4px; }
+  .tg-action i { font-size: 0.7rem; }
   .pc-right .btn-report, .pc-right .btn-bookmark { padding: 5px 9px; font-size: 0.66rem; gap: 5px; }
 }
 
@@ -1822,27 +1829,40 @@ html, body { overflow-x: clip; }
   .replies-box { margin-left: 14px; }
   /* t291: submit button a touch smaller for phones */
   .csubmit { padding: 6px 16px; font-size: 0.72rem; }
-  /* t290: the whole control row fits ONE line like the anikoto mobile bar */
+  /* t293: the whole control row fits ONE line like the anikoto mobile bar —
+     chips are transparent [icon+text] units now (no 26px switch pill each),
+     so the row is ~90px narrower and still compacts on small phones */
   .pc-row { flex-wrap: nowrap; margin-top: 10px; }
   .pc-left, .pc-right { flex-wrap: nowrap; gap: 6px; }
-  .toggle-item { gap: 4px; }
+  .toggle-item { gap: 4px; padding: 0; }
+  .toggle-item .tg-ico { font-size: 0.68rem; }
   .toggle-item .tg-label { font-size: 0.62rem; }
-  .tg-switch { width: 26px; height: 14px; }
-  .tg-switch::after { width: 9px; height: 9px; }
-  .toggle-item.on .tg-switch::after { transform: translateX(12px); }
-  .toggle-item.on .tg-switch::before { font-size: 0.4rem; right: 3px; }
-  .tg-action { padding: 4px 8px; font-size: 0.62rem; }
+  .tg-action { padding: 0; font-size: 0.62rem; gap: 4px; }
+  .tg-action i { font-size: 0.68rem; }
   /* mobile: Report + Add-to-List are icon-only (pencil when bookmarked) */
   .pc-right .btn-report span, .pc-right .btn-bookmark span { display: none; }
   .pc-right .btn-bookmark .dropdown-arrow { display: none !important; }
   .pc-right .btn-report, .pc-right .btn-bookmark { padding: 7px 9px; }
-  /* t290b5 (live-verify): the full control set was 20px too wide for 390px
-     phones — one more compaction step keeps ONE fully-visible row */
-  .toggle-item { gap: 3px; }
+  .info-toast { white-space: normal; max-width: calc(100vw - 32px); }
+}
+/* t293 (live-verify margin): one extra compaction step keeps the full
+   5-chip set + icon buttons on ONE fully-visible row on small phones */
+@media (max-width: 400px) {
+  .toggle-item { gap: 3px; padding: 0; }
+  .toggle-item .tg-ico { font-size: 0.62rem; }
   .toggle-item .tg-label { font-size: 0.58rem; }
   .pc-left { gap: 4px; }
-  .tg-action { padding: 3px 5px; font-size: 0.62rem; }
-  .info-toast { white-space: normal; max-width: calc(100vw - 32px); }
+  .tg-action { gap: 3px; font-size: 0.58rem; padding: 0; }
+  .tg-action i { font-size: 0.62rem; }
+  .pc-right .btn-report, .pc-right .btn-bookmark { padding: 6px 7px; }
+}
+/* t293: ultra-narrow phones (320-340px) need one more squeeze to keep the
+   full chip set + the two icon buttons on ONE fully-visible row */
+@media (max-width: 340px) {
+  .pc-row { gap: 3px; }
+  .pc-left, .pc-right { gap: 2px; }
+  .toggle-item { gap: 2px; }
+  .pc-right .btn-report, .pc-right .btn-bookmark { padding: 5px 5px; gap: 3px; }
 }
   </style>
 
@@ -1936,23 +1956,24 @@ html, body { overflow-x: clip; }
           </div>
         </div>
 
-        <!-- control toggles -->
+        <!-- control chips (t293 anikoto-style: icon+text INSIDE one transparent
+             control, no separate switch pill; state = icon swap square/check) -->
         <div class="pc-row">
           <div class="pc-left" id="pcLeft">
             <div class="toggle-item" id="tgExpand" role="switch" aria-checked="false" tabindex="0">
-              <span class="tg-switch"></span><span class="tg-label"><i class="fa-solid fa-up-right-and-down-left-from-center" style="margin-right:6px;"></i>Expand</span>
+              <i class="tg-ico tg-ico-expand fa-solid fa-expand" aria-hidden="true"></i><span class="tg-label">Expand</span>
             </div>
             <div class="toggle-item" id="tgAutoPlay" role="switch" aria-checked="false" tabindex="0">
-              <span class="tg-switch"></span><span class="tg-label"><i class="fa-solid fa-play" style="margin-right:6px;"></i>Auto Play</span>
+              <i class="tg-ico tg-ico-off fa-regular fa-square" aria-hidden="true"></i><i class="tg-ico tg-ico-on fa-solid fa-square-check" aria-hidden="true"></i><span class="tg-label">Auto Play</span>
             </div>
             <div class="auto-next-wrap">
               <div class="toggle-item" id="tgAutoNext" role="switch" aria-checked="false" tabindex="0">
-                <span class="tg-switch"></span><span class="tg-label"><i class="fa-solid fa-forward" style="margin-right:6px;"></i>Auto Next</span>
+                <i class="tg-ico tg-ico-off fa-regular fa-square" aria-hidden="true"></i><i class="tg-ico tg-ico-on fa-solid fa-square-check" aria-hidden="true"></i><span class="tg-label">Auto Next</span>
               </div>
               <div class="info-toast" id="autoNextToast">Auto Next is only available for TV shows</div>
             </div>
-            <!-- t290: Prev/Next are plain buttons (no toggle switches) — shown
-                 for TV, hidden for movies; functionality unchanged -->
+            <!-- t290/t293: Prev/Next are transparent chips matching the toggles
+                 (no toggle switches) — shown for TV, hidden for movies -->
             <button class="tg-action" id="btnPrevEp" type="button"><i class="fa-solid fa-backward-step"></i> Prev</button>
             <button class="tg-action" id="btnNextEp" type="button"><i class="fa-solid fa-forward-step"></i> Next</button>
           </div>
@@ -3103,6 +3124,14 @@ html, body { overflow-x: clip; }
       set('tgExpand', 'expand');
       set('tgAutoPlay', 'autoPlay');
       set('tgAutoNext', 'autoNext');
+      // t293 anikoto-style expand state: the chip itself swaps icon + label
+      // (fa-expand "Expand" <-> fa-compress "Collapse") like anikoto's
+      // .ctrl.expand data-off/data-on attributes
+      const exEl = $('tgExpand');
+      const exIco = exEl.querySelector('.tg-ico-expand');
+      const exLab = exEl.querySelector('.tg-label');
+      if (exIco) exIco.className = 'tg-ico tg-ico-expand fa-solid ' + (S.settings.expand ? 'fa-compress' : 'fa-expand');
+      if (exLab) exLab.textContent = S.settings.expand ? 'Collapse' : 'Expand';
       $('watchGrid').classList.toggle('expanded', !!S.settings.expand);
       $('commentsBand').classList.toggle('expanded-mode', !!S.settings.expand);
       // t290: Prev/Next are plain action buttons — TV only, no toggles
