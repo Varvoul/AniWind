@@ -10,26 +10,6 @@
 // WORKERS map: worker_key → { base, envPrefix }
 // worker_key is the URL path segment used in /api/<worker_key>/...
 
-// t294 (CF migration): a Worker on *.bionmovies47.workers.dev cannot fetch
-// another Worker on the SAME zone over HTTP (Cloudflare error 1042) — those
-// calls must go through service bindings. The worker entry calls setCfEnv()
-// once per request; on Vercel it stays null and every call keeps using the
-// public HTTP path exactly as before (same URL, same X-Proxy-Key auth).
-let _cfEnv = null;
-export function setCfEnv(e) { _cfEnv = e; }
-export function getCfEnv() { return _cfEnv; }
-
-// worker_key → service binding name (same-account workers only)
-const BINDINGS = {
-  ruri:                    'SRV_ruri',
-  'ruri-watch':            'SRV_ruriwatch',
-  anikoto:                 'SRV_anikoto',
-  'ipapi-proxy':           'SRV_ipapi',
-  'supabase-search-proxy': 'SRV_ssearch',
-  'ani-pm-proxy':          'SRV_anipm',
-  'aniumi-data-proxy':     'SRV_aniumi',
-};
-
 const WORKERS = {
   ruri:                  { base: 'https://ruri.bionmovies47.workers.dev',                  envPrefix: 'RURI' },
   // t289: TMDB watch page backend (comments/ratings/reports over a SQLite
@@ -70,7 +50,7 @@ export async function cfWorkerFetch(workerKey, path, opts = {}) {
   const fullPath = w.pathPrefix ? `${w.pathPrefix}/${cleanPath}` : cleanPath;
   // For header-only auth (e.g. Jikan on Render), don't add /p/<secret>/ prefix
   const url = w.headerOnly ? `${w.base}/${fullPath}` : `${w.base}/p/${urlSecret}/${fullPath}`;
-  const init = {
+  return fetch(url, {
     method: opts.method || 'GET',
     headers: {
       'X-Proxy-Key': headerSecret,
@@ -79,11 +59,7 @@ export async function cfWorkerFetch(workerKey, path, opts = {}) {
     },
     body: opts.body,
     signal: opts.signal,
-  };
-  const bind = BINDINGS[workerKey];
-  const envE = _cfEnv || (typeof globalThis !== 'undefined' && globalThis.__BION_ENV) || null;
-  if (bind && envE && envE[bind]) return envE[bind].fetch(url, init);
-  return fetch(url, init);
+  });
 }
 
 /**

@@ -22,8 +22,6 @@
 //   api/tumi.js            (public /api/tumi/<path> client-facing route)
 // ─────────────────────────────────────────────────────────────────────────
 
-import { getCfEnv } from './cf-worker-auth.js';
-
 const T_UMI_BIONMOVIES_BASE = 'https://t-umi.bionmovies47.workers.dev';
 const T_UMI_ZERAF_BASE      = 'https://t-umi.zeraf.workers.dev';
 
@@ -32,7 +30,6 @@ const T_UMI_ZERAF_BASE      = 'https://t-umi.zeraf.workers.dev';
 // to env-var rotation without a redeploy; we read once at module init for speed.
 const BIONMOVIES = {
   base:        T_UMI_BIONMOVIES_BASE,
-  binding:     'SRV_tumi',  // t294: same-zone worker → service binding on CF
   headerSecret: process.env.T_UMI_BIONMOVIES_HEADER_SECRET,
   urlSecret:    process.env.T_UMI_BIONMOVIES_URL_PATH_SECRET,
 };
@@ -76,14 +73,11 @@ export async function tumiFetch(path, opts = {}) {
     }
     try {
       const url = buildAuthedUrl(tier, path, qs);
-      const init = {
+      const res = await fetch(url, {
         method: opts.method || 'GET',
         headers: { ...authHeaders(tier), ...(opts.headers || {}) },
         signal: opts.signal,
-      };
-      const envB = getCfEnv() || (typeof globalThis !== 'undefined' ? globalThis.__BION_ENV : null);
-      const bind = tier.binding && envB ? envB[tier.binding] : null;
-      const res = bind ? await bind.fetch(url, init) : await fetch(url, init);
+      });
       if (res.ok) return res;
       // 401/403/404 = auth or path issue — don't retry the next tier (same path will 401 there too)
       // 429/5xx = transient — try next tier

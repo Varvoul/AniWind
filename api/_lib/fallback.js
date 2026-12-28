@@ -95,7 +95,7 @@ async function getAnikoto(perPage = 100) {
     if (Array.isArray(j?.data)) return j.data;
   } catch (e) { /* fall through */ }
   try {
-    const j = await cfWorkerFetchJson('anikoto', `recent-anime?per_page=${perPage}`);
+    const j = await fetchJson(`${ANIKOTO_FALLBACK}?per_page=${perPage}`);
     return Array.isArray(j?.data) ? j.data : [];
   } catch (e) { return []; }
 }

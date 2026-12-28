@@ -27,12 +27,8 @@
 
 const VERSION = 'browse v3 (t234 sticky+capped-total)';
 
-// t294 (CF migration): these legs previously called the site's OWN public
-// /api/ruri + /api/anikoto URLs — on Cloudflare that is a self-loop (error
-// 1042) and the vercel origin is paused. Both legs now go through the same
-// authed worker chain the tmdb-proxy route used (X-Proxy-Key + /p/<secret>/,
-// service binding on CF, public HTTP on Vercel).
-const RECENT_BASE    = 'recent-anime';
+const RURI_BASE      = 'https://ruristream.vercel.app/api/ruri';
+const RECENT_BASE    = '/api/anikoto/recent-anime';
 const PROXY_BASE     = 'https://anilist-my-proxy.vercel.app';
 const SCRAPER_BASE   = 'https://anilist-scraper-steel.vercel.app';
 const JIKAN_BASE     = 'https://jikan-api-bohb.onrender.com/v4';
@@ -417,7 +413,7 @@ function ruriParams(f, perPage, page, profile) {
 async function fetchRuri(profile, f, page, perPage, sortMap) {
   const p = ruriParams(f, perPage, page, profile);
   if (sortMap) { p.set('order_by', sortMap[0]); p.set('sort', sortMap[1]); }
-  const j = await cfWorkerFetchJson('ruri', `${profile}/anime?${p}`);
+  const j = await fetchJson(`${RURI_BASE}/${profile}/anime?${p}`, {}, 12000);
   const items = (j.data || []).map(uniAnime);
   const pg = j.pagination || {};
   return {
@@ -437,7 +433,7 @@ async function fetchRuriStudio(profile, f, page, perPage, sortMap) {
   if (f.status && ANIME_STATUS[f.status] && ANIME_STATUS[f.status].ruri) p.set('status', ANIME_STATUS[f.status].ruri);
   if (f.type && RURI_TYPE[f.type]) p.set('type', RURI_TYPE[f.type]);
   if (sortMap) { p.set('order_by', sortMap[0]); p.set('sort', sortMap[1]); }
-  const j = await cfWorkerFetchJson('ruri', `${profile}/anime/studio/${encodeURIComponent(name)}?${p}`);
+  const j = await fetchJson(`${RURI_BASE}/${profile}/anime/studio/${encodeURIComponent(name)}?${p}`, {}, 12000);
   const items = (j.data || []).map(uniAnime);
   const pg = j.pagination || {};
   return { items, rawTotal: (pg.items && pg.items.total) || items.length, hasNext: !!pg.has_next_page, lastPage: pg.last_visible_page || null };
@@ -445,7 +441,7 @@ async function fetchRuriStudio(profile, f, page, perPage, sortMap) {
 async function fetchRecentFeed(f, page, perPage) {
   const p = new URLSearchParams();
   p.set('page', page); p.set('per_page', Math.min(perPage, 100));
-  const j = await cfWorkerFetchJson('anikoto', `${RECENT_BASE}?${p}`);
+  const j = await fetchJson(`${RECENT_BASE}?${p}`, {}, 10000);
   const items = (j.data || []).map(uniAnime);
   const pg = j.pagination || {};
   return { items, rawTotal: pg.total || items.length, hasNext: page < (pg.total_pages || 1), lastPage: pg.total_pages || null };
