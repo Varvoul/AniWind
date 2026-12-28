@@ -4768,9 +4768,22 @@ html, body { overflow-x: clip; }
           if (customElements.get('emoji-picker')) return resolve();
           const s = document.createElement('script');
           s.type = 'module';
-          s.src = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/index.js';
+          // t290b6: self-hosted first (same-origin — jsdelivr was CORS-blocking
+          // the module intermittently, leaving an EMPTY picker); CDN fallback
+          let src2 = '/js/emoji-picker/index.js';
+          s.onerror = () => {
+            if (src2.startsWith('/')) {
+              src2 = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/index.js';
+              const s2 = document.createElement('script');
+              s2.type = 'module';
+              s2.src = src2;
+              s2.onload = s.onload;
+              s2.onerror = s.onerror;
+              document.head.appendChild(s2);
+            }
+          };
           s.onload = () => customElements.whenDefined('emoji-picker').then(resolve);
-          s.onerror = resolve; // even on failure, pop stays open with nothing
+          s.src = src2;
           document.head.appendChild(s);
         });
       }
