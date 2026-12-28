@@ -1060,6 +1060,17 @@
     /* hCaptcha responsive scaling — smaller on mobile, normal on desktop */
     .cf-wrap{display:flex;justify-content:center;min-height:0;align-items:center;}
     .cf-wrap iframe{max-width:100%;transform-origin:center center;border:0;}
+    /* t290b: the captcha box must never be cut off on small displays —
+       scale the widget down on narrow phones so it fits fully inside the
+       modal with no horizontal clipping (owner report) */
+    @media(max-width:430px){
+      .cf-wrap iframe{transform:scale(.85);}
+      .cf-wrap{min-height:66px;}
+    }
+    @media(max-width:360px){
+      .cf-wrap iframe{transform:scale(.75);}
+      .cf-wrap{min-height:58px;}
+    }
 
     /* Password + Confirm password side-by-side (saves vertical space) */
     .pwd-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}

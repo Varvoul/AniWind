@@ -33,7 +33,7 @@
 // pagination only (never OFFSET); counts come from a per-media counter row
 // maintained transactionally on write (no COUNT(*) on list paths).
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Durable Object (SQLite storage, free plan)
