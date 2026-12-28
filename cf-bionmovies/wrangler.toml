@@ -1,0 +1,48 @@
+name = "bionmovies"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/jikan/*"]
+
+# t294: same-zone workers must be reached via service bindings (CF error
+# 1042 forbids same-zone HTTP fetch). Names match the BINDINGS map in
+# api/_lib/cf-worker-auth.js and the SRV_tumi tier in tumi-auth.js.
+[[services]]
+binding = "SRV_ruri"
+service = "ruri"
+
+[[services]]
+binding = "SRV_ruriwatch"
+service = "ruri-watch"
+
+[[services]]
+binding = "SRV_anikoto"
+service = "anikoto"
+
+[[services]]
+binding = "SRV_ipapi"
+service = "ipapi-proxy"
+
+[[services]]
+binding = "SRV_ssearch"
+service = "supabase-search-proxy"
+
+[[services]]
+binding = "SRV_anipm"
+service = "ani-pm-proxy"
+
+[[services]]
+binding = "SRV_aniumi"
+service = "aniumi-data-proxy"
+
+[[services]]
+binding = "SRV_tumi"
+service = "t-umi"
+
+[observability]
+enabled = true

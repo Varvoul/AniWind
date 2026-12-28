@@ -39,7 +39,7 @@ import { tumiFetchJson } from '../_lib/tumi-auth.js';
 // (X-Proxy-Key + /p/<URL_PATH_SECRET>/ prefix, secrets in env).
 import { cfWorkerFetchJson } from '../_lib/cf-worker-auth.js';
 const TMDB_DIRECT = 'https://api.themoviedb.org/3';
-const RURI = 'https://ruristream.vercel.app/api/ruri';
+const RURI = 'ruri-worker'; // t294: authed worker call (see fetchAnimeSection)
 const ANILIST_PROXY = 'https://anilist-my-proxy.vercel.app/api';
 const JIKAN_SELF = 'https://jikan-api-bohb.onrender.com/v4';
 
@@ -112,14 +112,16 @@ async function fetchTmdbSection(section, type) {
 
 async function fetchAnimeSection(section, type) {
   const ruriPath = section === 'hiddenGem'
-    ? `${RURI}/s-mal/anime/hidden-gems?type=${type}`
+    ? `s-mal/anime/hidden-gems?type=${type}`
     : section === 'topRanking'
-      ? `${RURI}/s-mal/top/anime?type=${type}`
-      : `${RURI}/s-mal/favorites/anime?type=${type}`;
+      ? `s-mal/top/anime?type=${type}`
+      : `s-mal/favorites/anime?type=${type}`;
   // 108-S — same chain as the page's direct path: ruri → anilist-my-proxy →
   // self-hosted jikan. Self-hosted jikan (Render) may cold-start → 25s.
+  // t294: ruri tier now calls the authed worker directly (same-zone fetch of
+  // the public site URL is a self-loop on CF / 402 on the paused origin).
   const chain = [
-    { url: ruriPath, tmo: 15000, kind: 'ruri worker' },
+    { url: ruriPath, tmo: 15000, kind: 'ruri worker', ruri: true },
     { url: anilistSectionUrl(section, type), tmo: 15000, kind: 'anilist-my-proxy', authed: true },
     { url: jikanSectionUrl(section, type), tmo: 25000, kind: 'jikan-self' },
   ];
@@ -127,7 +129,9 @@ async function fetchAnimeSection(section, type) {
     try {
       const j = src.authed
         ? await cfWorkerFetchJson('anilist-my-proxy', src.url.replace(ANILIST_PROXY, '/api'), { signal: AbortSignal.timeout(src.tmo) })
-        : await fetchJson(src.url, src.tmo);
+        : src.ruri
+          ? await cfWorkerFetchJson('ruri', src.url, { signal: AbortSignal.timeout(src.tmo) })
+          : await fetchJson(src.url, src.tmo);
       let rows = j.data || j.results || [];
       if (src.kind === 'anilist-my-proxy') rows = rows.map(anilistMediaToListItem).filter(Boolean);
       if (validate(rows)) {
