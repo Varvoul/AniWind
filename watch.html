@@ -156,6 +156,7 @@ img { -webkit-user-drag: none; }
   margin: 0 auto;
   padding: 8px var(--content-padding) 24px;
   display: flex;
+  flex-wrap: wrap;               /* t292: comments/MLT are full-width rows */
   align-items: flex-start;
   gap: 18px;
 }
@@ -178,8 +179,6 @@ img { -webkit-user-drag: none; }
   display: flex;
   flex-direction: column;
   gap: 16px;
-  position: sticky;
-  top: 76px;
 }
 /* swapped sidebars: episodes ↔ details (UI identical) */
 .watch-grid.swapped .ep-side { order: 3; }
@@ -187,10 +186,11 @@ img { -webkit-user-drag: none; }
 /* expand/collapse: hide whichever side currently holds the show details */
 .watch-grid.expanded .detail-side { display: none; }
 
-/* t291: left-area wraps [episodes + main body + comments + MLT] so on PC the
-   comments/MLT start right below the player — top-aligned with the right
-   sidebar's Top Ranking (owner layout sketch); mobile dissolves the wrapper
-   back into the flat serialization (see the ≤1024px block) */
+/* t292: left-area wraps [episodes + main body]; comments and MLT moved OUT
+   to full-width rows of the grid itself (anikoto #watch-second pattern) so
+   the Comments heading and the Top Ranking sidebar start on the SAME top
+   line; mobile still dissolves the wrapper into the flat serialization
+   (see the ≤1024px block) */
 @media (min-width: 1025px) {
   .left-area {
     flex: 1 1 auto;
@@ -201,8 +201,11 @@ img { -webkit-user-drag: none; }
     align-content: flex-start;
     gap: 18px;
   }
-  .left-area .comments-band { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; order: 3; }
-  .left-area .mlt-section { order: 4; }
+  /* t292 (anikoto pattern): row 1 = episodes | player | show details,
+     row 2 = comments + Top Ranking sidebar (same top line), row 3 = MLT */
+  .watch-grid > .comments-band { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; order: 4; }
+  .watch-grid > .mlt-section { order: 5; }
+  .comments-inner { align-items: flex-start; }   /* top-align ranking vs comments; mobile keeps stretch */
   /* basis 0% — the player col grows to fill the remaining row and can never
      wrap UNDER the episodes sidebar on narrow desktops (t291 live finding) */
   .left-area .main-col { flex: 1 1 0%; min-width: 0; }
@@ -214,8 +217,6 @@ img { -webkit-user-drag: none; }
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  position: sticky;
-  top: 76px;
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 96px);
@@ -1029,18 +1030,21 @@ img { -webkit-user-drag: none; }
   animation: skShimmer 1.3s infinite linear;
 }
 
-/* ═══ COMMENTS (width = ep-side + main-col) ═══════════════════════════ */
+/* ═══ COMMENTS ROW (+ Top Ranking sidebar — anikoto pattern) ═════════ */
 .comments-band {
   max-width: 1920px;
   margin: 0 auto;
   padding: 0 var(--content-padding) 8px;
 }
-/* t291: comments + MLT now live INSIDE the watch-grid left area (below
-   episodes+player) so on PC they start under the player — top-aligned with
-   the right sidebar (details → rating → Top Ranking) instead of appearing
-   below the whole right column; the old spacer column is gone entirely */
+/* t292: comments + MLT are full-width rows of the watch grid (anikoto's
+   #watch-second pattern): row 1 = episodes | player | show details, row 2 =
+   comments + Top Ranking sidebar top-aligned, row 3 = MLT full width */
 .comments-inner { display: flex; gap: 18px; }
 .comments-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+/* t292: Top Ranking sidebar of the comments row — anikoto's #watch-second
+   aside.sidebar; reuses the row-1 details sidebar width so the right edges
+   line up vertically. NO sticky here — the page scrolls as one. */
+.rank-side { flex: 0 0 var(--detail-width); width: var(--detail-width); min-width: 0; }
 .comments-title {
   font-family: var(--font-title);
   font-size: 1.35rem;
@@ -1740,7 +1744,9 @@ img { -webkit-user-drag: none; }
 /* ═══ MOBILE / TABLET (≤1024px): single column serialization ═════════ */
 /* Top Ranking rides in the right sidebar on PC; on mobile it is re-serialized
    under More Like This (owner mobile spec). Hidden on PC. */
-#rankMobileBand { display: none; }
+/* t292: the mobile-only Top Ranking band is retired — the ranking sidebar
+   of the comments row stacks below the comments on mobile (anikoto stacks
+   Recommended under Comments the same way) */
 /* t290: no horizontal pan ever — page is fixed like info.html and only
    scrolls vertically (clip, unlike hidden, forbids programmatic scrolling) */
 html, body { overflow-x: clip; }
@@ -1765,12 +1771,11 @@ html, body { overflow-x: clip; }
 }
 
 @media (max-width: 1024px) {
-  #rankMobileBand { display: block; }
   /* t290: side-bar switching is a desktop-only feature */
   .switch-bars-btn { display: none !important; }
-  /* t290: the sidebar copy of Top Ranking is hidden — only the band below
-     More Like This remains (no duplicate on mobile) */
-  .detail-side .rank-section { display: none !important; }
+  /* t292: the ranking sidebar now lives in the comments row — full width
+     below the comments on mobile (anikoto pattern), never a duplicate */
+  .rank-side { width: 100%; flex: none; }
   .watch-topbar { flex-wrap: wrap; }
   .watch-grid { flex-direction: column; gap: 20px; }
   .watch-grid, .watch-grid.swapped { display: flex; }
@@ -1792,8 +1797,9 @@ html, body { overflow-x: clip; }
   .gate-arrow { display: none; }
   .breadcrumb-strip { flex-wrap: wrap; }
   .comments-inner { flex-direction: column; }
-  /* t291: the left-area wrapper dissolves on mobile — the page serializes
-     exactly like before (main → episodes → details → comments → MLT) */
+  /* t292: the left-area wrapper dissolves on mobile — the page serializes
+     exactly like before (main → episodes → details → comments(+ranking) →
+     MLT); comments/MLT are direct grid children now */
   .left-area { display: contents; }
   .watch-grid .comments-band { order: 4; max-width: none; margin: 0; padding: 0; width: 100%; }
   .watch-grid .mlt-section { order: 5; }
@@ -1998,9 +2004,11 @@ html, body { overflow-x: clip; }
           </div>
           <div class="seasons-scroll" id="seasonsScroll"></div>
         </section>
-      </div>
+      </div><!-- /main-col -->
+      </div><!-- /left-area (t292: episodes + main body only) -->
 
-    <!-- ═══ COMMENTS (left-area: under the player, beside Top Ranking) ═══ -->
+    <!-- ═══ COMMENTS ROW (watch-grid child: comments + Top Ranking sidebar,
+         anikoto's #watch-second pattern — one flex row, same top line) ═══ -->
     <section class="comments-band" id="commentsBand">
       <div class="comments-inner">
         <div class="comments-main" id="commentsMain">
@@ -2065,6 +2073,20 @@ html, body { overflow-x: clip; }
             <div class="ckey-hint" id="ckeyHint">↑ ↓ arrow keys scroll the list</div>
           </div>
         </div>
+
+        <!-- ═══ TOP RANKING sidebar of the comments row (t292, anikoto's
+             #watch-second pattern: comments + ranking share one row and both
+             start at the same top line; on mobile it stacks below) ═══ -->
+        <aside class="rank-side" id="rankSide">
+          <div class="rank-section" id="rankSection">
+            <h3 class="rank-heading">Top Ranking</h3>
+            <div class="rank-list" id="rankList">
+              <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+              <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+              <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -2084,7 +2106,6 @@ html, body { overflow-x: clip; }
         </div>
       </div>
     </section>
-      </div><!-- /left-area (t291) -->
 
       <!-- ═══ DETAILS SIDE-BAR -->
       <aside class="detail-side" id="detailSide">
@@ -2109,26 +2130,8 @@ html, body { overflow-x: clip; }
         </div>
         <div class="sk-rating" id="ratingSkeleton"></div>
 
-        <div class="rank-section" id="rankSection">
-          <h3 class="rank-heading">Top Ranking</h3>
-          <div class="rank-list" id="rankList">
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-            <div class="sk-rank-row"><div class="skr-num"></div><div class="skr-poster"></div><div class="skr-body"><div class="skr-t"></div><div class="skr-m"></div></div></div>
-          </div>
-        </div>
       </aside>
     </div>
-
-    <!-- mobile-only Top Ranking    <!-- mobile-only Top Ranking (rides under More Like This; hidden on PC) -->
-    <section class="comments-band mlt-section" id="rankMobileBand">
-      <div class="comments-inner">
-        <div class="comments-main">
-          <h2 class="mlt-heading">Top Ranking</h2>
-          <div class="rank-list" id="rankListMobile"></div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- ═══ REPORT MODAL ═══ -->
@@ -3934,7 +3937,6 @@ html, body { overflow-x: clip; }
           const box = JSON.parse(raw);
           if (box && Array.isArray(box.items) && (Date.now() - box.at) < 30 * 24 * 3600 * 1000) {
             renderRanking(box.items, $('rankList'));
-            renderRanking(box.items, $('rankListMobile'));
             return;
           }
         }
@@ -3988,7 +3990,6 @@ html, body { overflow-x: clip; }
         if (!items.length) { $('rankSection').style.display = 'none'; return; }
         try { (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(cacheKey, JSON.stringify({ at: Date.now(), items })); } catch {}
         renderRanking(items, $('rankList'));
-        renderRanking(items, $('rankListMobile'));
       } catch (e) {
         console.warn('[watch] ranking fetch failed:', e.message);
         $('rankList').innerHTML = '<div class="ep-empty">Rankings unavailable right now.</div>';
@@ -4057,8 +4058,10 @@ html, body { overflow-x: clip; }
       } catch {}
       return 4;
     }
-    const MLT_ROWS = 10;         // t291 owner spec: TEN complete rows on
-                                 // every viewport (portrait/landscape/desktop)
+    // t292 owner spec: TEN complete rows on MOBILE only (portrait + landscape
+    // phone modes); computers keep FOUR complete rows (t289 spec)
+    const MLT_ROWS_MOBILE = 10, MLT_ROWS_DESKTOP = 4;
+    function mltMaxRows() { return window.innerWidth <= 1024 ? MLT_ROWS_MOBILE : MLT_ROWS_DESKTOP; }
     async function loadMoreLikeThis() {
       const d = S.data;
       const grid = $('mltGrid');
@@ -4121,11 +4124,12 @@ html, body { overflow-x: clip; }
       const grid = $('mltGrid');
       // t290: trim the pool to an exact multiple of the LIVE column count so
       // the last row is always complete (index.html pagination behaviour);
-      // 4 full rows maximum, resized on window resize without refetching.
+      // t292: 4 full rows on computers, 10 on mobile modes — re-trimmed on
+      // window resize without refetching.
       function trimFull() {
         const cols = calcMltCols();
         const fullRows = Math.floor(items.length / cols) * cols;
-        const target = Math.min(Math.max(fullRows, cols), MLT_ROWS * cols);
+        const target = Math.min(Math.max(fullRows, cols), mltMaxRows() * cols);
         return items.slice(0, target);
       }
       let shown = trimFull();
