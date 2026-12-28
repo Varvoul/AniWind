@@ -50,8 +50,8 @@
 
 :root {
   --max-width: 100%;
-  --ep-width: 300px;          /* episodes sidebar */
-  --detail-width: 320px;      /* show-details sidebar */
+  --ep-width: 360px;          /* episodes sidebar — t290: +20% (was 300px) */
+  --detail-width: 416px;      /* show-details sidebar — t290: +30% (was 320px) */
   --gutter: 16px;
   --content-padding: 16px;
 
@@ -103,7 +103,7 @@ img { -webkit-user-drag: none; }
 
 /* ── breadcrumb bar + switch row ─────────────────────────────────────── */
 .watch-topbar {
-  max-width: 1560px;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 14px var(--content-padding) 4px;
   display: flex;
@@ -152,7 +152,7 @@ img { -webkit-user-drag: none; }
 
 /* ── three-column grid ───────────────────────────────────────────────── */
 .watch-grid {
-  max-width: 1560px;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 8px var(--content-padding) 24px;
   display: flex;
@@ -352,8 +352,8 @@ img { -webkit-user-drag: none; }
   width: 20px;
   text-align: center;
 }
-/* unwatched hover */
-.ep-item:hover { background: rgba(66,153,225,0.12); border-color: rgba(66,153,225,0.35); transform: translateX(2px); }
+/* unwatched hover — t290: brighter */
+.ep-item:hover { background: rgba(66,153,225,0.22); border-color: rgba(66,153,225,0.5); transform: translateX(2px); }
 /* current (playing) */
 .ep-item.current {
   background: linear-gradient(90deg, rgba(43,108,176,0.28) 0%, rgba(43,108,176,0.10) 100%);
@@ -363,7 +363,8 @@ img { -webkit-user-drag: none; }
 /* watched — distinct but on-palette (gold tint) */
 .ep-item.watched { background: rgba(236,201,75,0.10); border-color: rgba(236,201,75,0.28); }
 .ep-item.watched .ep-txt { color: var(--accent-gold); }
-.ep-item.watched:hover { background: rgba(236,201,75,0.18); border-color: rgba(236,201,75,0.5); transform: translateX(2px); }
+/* t290: watched hover = DARKER (distinct from unwatched hover) */
+.ep-item.watched:hover { background: rgba(120,96,16,0.34); border-color: rgba(236,201,75,0.55); transform: translateX(2px); }
 .ep-item.watched .ep-icon { color: var(--accent-gold); }
 /* search matches — cool ring, distinct from watched + default */
 .ep-item.search-hit { background: rgba(107,190,255,0.14); border-color: rgba(107,190,255,0.55); box-shadow: 0 0 0 1px rgba(107,190,255,0.25) inset; }
@@ -414,13 +415,13 @@ img { -webkit-user-drag: none; }
   flex-wrap: wrap;
 }
 .pc-left, .pc-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.toggle-item { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-.toggle-item .tg-label { font-size: 0.78rem; font-weight: 600; font-family: var(--font-meta); color: var(--text-secondary); transition: color var(--transition-fast); }
+.toggle-item { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+.toggle-item .tg-label { font-size: 0.72rem; font-weight: 600; font-family: var(--font-meta); color: var(--text-secondary); transition: color var(--transition-fast); }
 .toggle-item:hover .tg-label { color: #fff; }
 .tg-switch {
   position: relative;
-  width: 40px;
-  height: 20px;
+  width: 34px;
+  height: 18px;
   border-radius: var(--radius-pill);
   background: var(--bg-input);
   border: 1px solid var(--border-medium);
@@ -432,14 +433,14 @@ img { -webkit-user-drag: none; }
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--text-muted);
   transition: transform 0.25s cubic-bezier(.4,0,.2,1), background 0.25s ease;
 }
 .toggle-item.on .tg-switch { background: var(--btn-primary); border-color: var(--btn-primary); }
-.toggle-item.on .tg-switch::after { transform: translateX(20px); background: #fff; }
+.toggle-item.on .tg-switch::after { transform: translateX(16px); background: #fff; }
 /* the ON state shows the right-sign tick mark inside the knob */
 .toggle-item.on .tg-switch::before {
   content: '\f00c';
@@ -453,14 +454,15 @@ img { -webkit-user-drag: none; }
   color: #fff;
 }
 .toggle-item.disabled { opacity: 0.45; pointer-events: none; }
+/* t290: Prev / Next are plain action buttons (no toggle switches) */
 .tg-action {
   display: none;
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
   color: var(--text-secondary);
   border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.75rem;
+  padding: 5px 11px;
+  font-size: 0.72rem;
   font-family: var(--font-meta);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -473,14 +475,14 @@ img { -webkit-user-drag: none; }
 .pc-right .btn-report {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 600;
   font-family: var(--font-meta);
-  padding: 9px 16px;
+  padding: 7px 13px;
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -563,32 +565,27 @@ img { -webkit-user-drag: none; }
 .gates-scroll-wrap { position: relative; }
 .gates-scroll {
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 2px;
+  flex-wrap: wrap;             /* t290: all gates fully visible — no partial gate */
+  gap: 8px;
 }
-.gates-scroll::-webkit-scrollbar { display: none; }
 .gate-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: var(--bg-surface);
   border: 1px solid var(--border-medium);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   font-family: var(--font-meta);
-  padding: 10px 18px;
+  padding: 8px 13px;
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
   transition: all var(--transition-fast);
 }
-.gate-btn i { color: var(--accent-blue); font-size: 0.85rem; }
+.gate-btn i { color: var(--accent-blue); font-size: 0.8rem; }
 .gate-btn:hover { border-color: var(--accent-blue); color: #fff; transform: translateY(-2px); }
 .gate-btn.active { background: var(--btn-primary); border-color: var(--btn-primary); color: #fff; }
 .gate-btn.active i { color: #fff; }
@@ -656,20 +653,14 @@ img { -webkit-user-drag: none; }
   border-bottom: 1px solid var(--border-subtle);
   flex: 1;
 }
-.seasons-controls { display: flex; gap: 8px; }
+/* t290: wrapped grid — every season card fully visible, never a partial */
 .seasons-scroll {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 2px;
 }
-.seasons-scroll::-webkit-scrollbar { display: none; }
 .season-card {
   position: relative;
-  flex: 0 0 240px;
   aspect-ratio: 16 / 7;
   border-radius: 12px;
   overflow: hidden;
@@ -683,7 +674,9 @@ img { -webkit-user-drag: none; }
 .season-card:active { transform: scale(0.97); }
 .season-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.85) 100%); z-index: 1; }
 .season-card img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.85); }
-.season-card img[data-fb] { filter: brightness(0.92) !important; }
+/* t290: fallback poster (show poster) renders slightly blurred so a
+   reused image never looks like the real season art */
+.season-card img[data-fb] { filter: brightness(0.9) blur(2.5px) !important; transform: scale(1.08); }
 .season-img-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-surface); z-index: 0; color: var(--text-muted); }
 .season-number {
   font-weight: 700;
@@ -734,10 +727,11 @@ img { -webkit-user-drag: none; }
   box-shadow: 0 10px 26px rgba(0,0,0,0.45);
 }
 .dc-head { min-width: 0; flex: 1; }
-.dc-title { font-size: 1.02rem; font-weight: 700; line-height: 1.3; margin: 0 0 8px; color: var(--text-primary); }
+.dc-title { font-size: 1.14rem; font-weight: 700; line-height: 1.3; margin: 0 0 8px; color: var(--text-primary); overflow-wrap: anywhere; }
 .dc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .dc-tag { font-size: 0.62rem; font-weight: 700; font-family: var(--font-meta); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-medium); color: var(--text-muted); }
 .dc-tag.hd { background: var(--btn-primary); border-color: var(--btn-primary); color: #fff; }
+.dc-tag.cert { border-color: rgba(236,201,75,0.45); color: var(--accent-gold); }
 .dc-kind { font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-meta); }
 .dc-desc-wrap { position: relative; margin-top: 12px; }
 .dc-desc {
@@ -777,7 +771,16 @@ img { -webkit-user-drag: none; }
   margin-top: 14px;
   padding-top: 14px;
 }
+/* t290: two-field side-by-side rows (Title|Original, Date|Premiered) */
+.dc-grid .row-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dc-grid .row-pair .row { min-width: 0; }
+.dc-grid .row-pair .row b { display: block; margin-bottom: 3px; }
 .dc-grid .row b { color: var(--text-secondary); font-weight: 600; margin-right: 5px; }
+.dc-grid .row-pair .row b { margin-right: 0; }
 .dc-grid .row .val { color: var(--text-primary); word-break: break-word; }
 .dc-grid .row .val a { color: var(--text-primary); border-bottom: 1px dotted rgba(255,255,255,0.25); }
 .dc-grid .row .val a:hover { color: var(--accent-blue); border-color: var(--accent-blue); }
@@ -789,11 +792,13 @@ img { -webkit-user-drag: none; }
   padding: 4px 11px;
   border-radius: var(--radius-pill);
   background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.14);
   color: var(--text-secondary);
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
   cursor: pointer;
 }
-.genre-tag:hover { background: var(--btn-primary); color: #fff; transform: translateY(-1px); }
+/* t290: hover = border highlight only — font stays white, no bg fill */
+.genre-tag:hover { border-color: var(--accent-blue); color: #fff; transform: none; }
 .cast-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .cast-pill {
   font-size: 0.66rem;
@@ -929,13 +934,18 @@ img { -webkit-user-drag: none; }
   position: relative;
   z-index: 1;
   font-family: var(--font-title);
-  font-size: 1.15rem;
+  font-size: 2.5rem;              /* t290: bigger — slightly touches the poster */
+  line-height: 1;
   color: var(--text-muted);
-  width: 30px;
+  width: 52px;
   text-align: center;
   flex-shrink: 0;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.8);
 }
-.rank-num.top3 { color: var(--accent-gold); text-shadow: 0 0 14px rgba(236,201,75,0.4); }
+/* t290: top-3 keep distinct on-palette variations */
+.rank-num.top3.r1 { color: var(--accent-gold); text-shadow: 0 0 14px rgba(236,201,75,0.4); }
+.rank-num.top3.r2 { color: #c9d6ea; text-shadow: 0 0 14px rgba(201,214,234,0.35); }
+.rank-num.top3.r3 { color: #e0a26b; text-shadow: 0 0 14px rgba(224,162,107,0.35); }
 .rank-poster-wrap { position: relative; z-index: 1; flex-shrink: 0; width: 58px; height: 84px; border-radius: 8px; overflow: hidden; }
 .rank-poster-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .rank-card:hover .rank-poster-wrap img { transform: translateY(-6px) scale(1.14); box-shadow: 0 14px 26px rgba(0,0,0,0.6); }
@@ -970,7 +980,7 @@ img { -webkit-user-drag: none; }
 .rank-studio:hover, .rank-genre:hover { background: var(--btn-primary); border-color: var(--btn-primary); color: #fff; }
 /* ranking skeleton rows */
 .sk-rank-row { display: flex; gap: 12px; align-items: center; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); min-height: 86px; padding: 10px 12px 10px 10px; }
-.sk-rank-row .skr-num { width: 30px; height: 26px; border-radius: 6px; flex-shrink: 0; }
+.sk-rank-row .skr-num { width: 52px; height: 26px; border-radius: 6px; flex-shrink: 0; }
 .sk-rank-row .skr-poster { width: 58px; height: 84px; border-radius: 8px; flex-shrink: 0; }
 .sk-rank-row .skr-body { flex: 1; display: flex; flex-direction: column; gap: 7px; }
 .sk-rank-row .skr-t { height: 12px; width: 70%; border-radius: 4px; }
@@ -983,22 +993,25 @@ img { -webkit-user-drag: none; }
 
 /* ═══ COMMENTS (width = ep-side + main-col) ═══════════════════════════ */
 .comments-band {
-  max-width: 1560px;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 0 var(--content-padding) 8px;
 }
+/* comments band: t290 the empty spacer sits on the RIGHT so the comment
+   (and MLT) content spans [episodes sidebar → main body end] exactly like
+   the anikoto layout; swapped mode mirrors it (spacer = right column width) */
 .comments-inner { display: flex; gap: 18px; }
 .comments-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.comments-spacer { flex: 0 0 var(--detail-width); }
+.comments-spacer { flex: 0 0 var(--detail-width); order: 2; }
+.comments-main { order: 1; }
 @media (min-width: 1025px) {
   /* keep the comment band clear of the right sidebar column:
      when the details sidebar is hidden (expand) the spacer collapses too */
   .comments-band.expanded-mode .comments-spacer { display: none; }
-  .watch-grid.swapped ~ * {}
 }
-/* swapped layout: comment band must leave space on the LEFT (episodes) */
+/* swapped layout: episodes sit on the RIGHT → spacer matches their width */
 @media (min-width: 1025px) {
-  .comments-band.swapped-mode .comments-spacer { order: -1; flex: 0 0 var(--ep-width); }
+  .comments-band.swapped-mode .comments-spacer { flex: 0 0 var(--ep-width); }
 }
 .comments-title {
   font-family: var(--font-title);
@@ -1149,7 +1162,8 @@ img { -webkit-user-drag: none; }
 .cc-avatarph { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.9rem; border: 2px solid var(--border-medium); }
 .cc-main { flex: 1; min-width: 0; }
 .cc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.cc-user { font-size: 0.84rem; font-weight: 700; color: var(--accent-gold); font-family: var(--font-meta); }
+.cc-user { font-size: 0.84rem; font-weight: 700; color: var(--btn-primary); font-family: var(--font-meta); }
+.cc-user.own { cursor: pointer; }
 .cc-date { font-size: 0.66rem; color: var(--text-muted); font-family: var(--font-meta); }
 .cc-ep { font-size: 0.64rem; color: var(--text-muted); font-family: var(--font-meta); display: inline-flex; align-items: center; gap: 4px; }
 .cc-ep i { font-size: 0.56rem; }
@@ -1201,10 +1215,13 @@ img { -webkit-user-drag: none; }
 .cc-act.disliked i { color: #fc8181; transform: scale(1.12); }
 .cc-act.disliked .cnt, .cc-act.disliked { color: #fc8181; }
 .cc-more-wrap { position: relative; }
+/* t290: menu opens UPWARD so the last comment's options are visible
+   without scrolling; right-aligned so it never overflows the screen edge */
 .cc-menu {
   position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
+  bottom: calc(100% + 4px);
+  left: auto;
+  right: 0;
   min-width: 190px;
   background: var(--bg-popup);
   border: 1px solid var(--border-medium);
@@ -1218,6 +1235,30 @@ img { -webkit-user-drag: none; }
 .cc-menu .cc-menu-item { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.75rem; font-family: var(--font-meta); color: var(--text-secondary); cursor: pointer; }
 .cc-menu .cc-menu-item:hover { background: rgba(66,153,225,0.12); color: #fff; }
 .cc-menu .cc-menu-item i { width: 14px; text-align: center; color: #74c0fc; font-size: 0.78rem; }
+.cc-menu .cc-menu-item.danger i { color: #fc8181; }
+.cc-menu .cc-menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
+/* inline edit box (own comments) */
+.cedit-box { margin-top: 6px; }
+.cedit-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-input);
+  border: 1px solid var(--accent-blue);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-family: var(--font-body);
+  padding: 10px 12px;
+  min-height: 70px;
+  resize: vertical;
+  outline: none;
+}
+.cedit-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 7px; }
+.cedit-btns button { border: none; border-radius: var(--radius-pill); font-size: 0.72rem; font-weight: 700; font-family: var(--font-meta); padding: 7px 16px; cursor: pointer; }
+.cedit-btns .ce-save { background: var(--btn-primary); color: #fff; }
+.cedit-btns .ce-save:hover { background: var(--btn-primary-hover); }
+.cedit-btns .ce-cancel { background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-medium); }
+.cedit-btns .ce-cancel:hover { color: #fff; }
 /* spoiler pill */
 .spoiler-pill {
   display: inline-flex;
@@ -1341,6 +1382,38 @@ img { -webkit-user-drag: none; }
 .gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform var(--transition-fast); }
 .gif-grid img:hover { transform: scale(1.04); }
 .gif-hint { font-size: 0.64rem; color: var(--text-muted); font-family: var(--font-meta); margin-top: 8px; line-height: 1.45; }
+/* t290: emoji picker (emoji-picker-element web component, anikoto-style) */
+.emoji-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  background: var(--bg-popup);
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+  z-index: 70;
+  display: none;
+}
+.emoji-pop.show { display: block; }
+.emoji-pop emoji-picker { --emoji-size: 1.35rem; --background: #151926; display: block; }
+/* t290: broken GIF images inside posted comments collapse to a small
+   retryable placeholder instead of a giant broken-image icon */
+.cc-body img.cc-gif {
+  max-width: 220px; max-height: 160px; border-radius: 10px; display: block; margin-top: 8px;
+  border: 1px solid var(--border-medium); cursor: zoom-in;
+}
+.cc-body img.cc-gif[data-failed] {
+  width: 160px; height: 90px; object-fit: cover; opacity: 0.55; cursor: default;
+}
+/* t290: lightbox for viewing a posted GIF full size */
+#gifLightbox {
+  position: fixed; inset: 0; z-index: 1100;
+  background: rgba(5,7,14,0.85); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 24px;
+  cursor: zoom-out;
+}
+#gifLightbox.show { display: flex; }
+#gifLightbox img { max-width: min(92vw, 720px); max-height: 82vh; border-radius: 12px; border: 1px solid var(--border-medium); box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
 
 /* ═══ MORE LIKE THIS ══════════════════════════════════════════════════ */
 .mlt-section { padding-bottom: 30px; }
@@ -1355,21 +1428,45 @@ img { -webkit-user-drag: none; }
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px;
 }
+/* t290: card UI ported 1:1 from index.html "Recently Completed"
+   (show-card-grid) — quality badge TL, score badge TR with star,
+   play overlay on hover, gradient info strip at the bottom */
 .mlt-card {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast);
   display: block;
+  cursor: pointer;
 }
-.mlt-card:hover { transform: translateY(-4px); border-color: rgba(66,153,225,0.5); box-shadow: 0 14px 30px rgba(0,0,0,0.5); }
-.mlt-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: var(--bg-surface); }
-.mlt-info { padding: 9px 10px 11px; }
-.mlt-title { font-size: 0.76rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mlt-meta { font-size: 0.62rem; color: var(--text-muted); font-family: var(--font-meta); margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.mlt-meta i { color: var(--star-icon-color); font-size: 0.58rem; }
+.mlt-card:hover { transform: translateY(-3px); }
+.mlt-card .mlt-poster {
+  width: 100%;
+  aspect-ratio: 3 / 4.5;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+}
+.mlt-card .mlt-poster.no-image::before { content:'No'; position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); color:#94a3b8; font-size:0.75rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; z-index:1; user-select:none; }
+.mlt-card .mlt-poster.no-image::after  { content:'Image'; position:absolute; top:55%; left:50%; transform:translate(-50%,-50%); color:#94a3b8; font-size:0.7rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; z-index:1; user-select:none; }
+.mlt-card .play-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity var(--transition-fast); }
+.mlt-card .play-overlay svg { width:36px; height:36px; fill:#fff; }
+.mlt-card:hover .play-overlay { opacity:1; }
+.mlt-card .quality-badge { position:absolute; top:6px; left:6px; background:rgba(0,0,0,0.7); color:#fff; font-size:0.62rem; padding:2px 5px; border-radius:3px; z-index:2; font-weight:600; }
+.mlt-card .score-badge { position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.7); color:var(--star-icon-color); font-size:0.65rem; padding:2px 5px; border-radius:3px; z-index:2; font-weight:600; display:flex; align-items:center; gap:3px; }
+.mlt-card .mlt-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 26px 8px 8px;
+  background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 100%);
+  color: #fff;
+  pointer-events: none;
+}
+.mlt-card .mlt-meta { font-size:0.7rem; font-weight:500; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+.mlt-card .mlt-title { font-size:0.85rem; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3; margin-top:2px; }
 /* MLT skeleton */
 .sk-mlt-card { border-radius: 12px; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle); }
 .sk-mlt-card .skm-img { width: 100%; aspect-ratio: 2/3; }
@@ -1602,8 +1699,17 @@ img { -webkit-user-drag: none; }
 /* Top Ranking rides in the right sidebar on PC; on mobile it is re-serialized
    under More Like This (owner mobile spec). Hidden on PC. */
 #rankMobileBand { display: none; }
+/* t290: no horizontal pan ever — page is fixed like info.html and only
+   scrolls vertically (clip, unlike hidden, forbids programmatic scrolling) */
+html, body { overflow-x: clip; }
+.watch-page { overflow-x: clip; }
 @media (max-width: 1024px) {
   #rankMobileBand { display: block; }
+  /* t290: side-bar switching is a desktop-only feature */
+  .switch-bars-btn { display: none !important; }
+  /* t290: the sidebar copy of Top Ranking is hidden — only the band below
+     More Like This remains (no duplicate on mobile) */
+  .detail-side .rank-section { display: none !important; }
   .watch-topbar { flex-wrap: wrap; }
   .watch-grid { flex-direction: column; gap: 20px; }
   .watch-grid, .watch-grid.swapped { display: flex; }
@@ -1613,8 +1719,8 @@ img { -webkit-user-drag: none; }
     width: 100%;
     position: static;
   }
-  /* serialization order: main body → episodes → details (rating card +
-     ranking ride inside the details column, per owner's mobile spec) */
+  /* serialization order: main body → episodes → details (rating card rides
+     inside the details column, per owner's mobile spec) */
   .main-col { order: 1 !important; }
   .ep-side { order: 2 !important; }
   .detail-side { order: 3 !important; }
@@ -1626,7 +1732,11 @@ img { -webkit-user-drag: none; }
   .breadcrumb-strip { flex-wrap: wrap; }
   .comments-inner { flex-direction: column; }
   .comments-spacer { display: none !important; }
-  .seasons-scroll { -webkit-overflow-scrolling: touch; }
+  /* t290: season cards a bit smaller on mobile/tablet */
+  .seasons-scroll { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; -webkit-overflow-scrolling: touch; }
+  /* t290: rules/report modals always centered, never off-screen */
+  .modal-overlay { padding: 12px; }
+  .modal-card { max-width: 100%; margin: auto; padding: 18px 16px; }
 }
 @media (max-width: 560px) {
   :root { --content-padding: 12px; }
@@ -1639,6 +1749,21 @@ img { -webkit-user-drag: none; }
   .rt-star .half-mask i { width: 30px; }
   .comment-card { padding: 12px 8px; }
   .replies-box { margin-left: 14px; }
+  /* t290: the whole control row fits ONE line like the anikoto mobile bar */
+  .pc-row { flex-wrap: nowrap; margin-top: 10px; }
+  .pc-left, .pc-right { flex-wrap: nowrap; gap: 6px; }
+  .toggle-item { gap: 4px; }
+  .toggle-item .tg-label { font-size: 0.62rem; }
+  .tg-switch { width: 26px; height: 14px; }
+  .tg-switch::after { width: 9px; height: 9px; }
+  .toggle-item.on .tg-switch::after { transform: translateX(12px); }
+  .toggle-item.on .tg-switch::before { font-size: 0.4rem; right: 3px; }
+  .tg-action { padding: 4px 8px; font-size: 0.62rem; }
+  /* mobile: Report + Add-to-List are icon-only (pencil when bookmarked) */
+  .pc-right .btn-report span, .pc-right .btn-bookmark span { display: none; }
+  .pc-right .btn-bookmark .dropdown-arrow { display: none !important; }
+  .pc-right .btn-report, .pc-right .btn-bookmark { padding: 7px 9px; }
+  .info-toast { white-space: normal; max-width: calc(100vw - 32px); }
 }
   </style>
 
@@ -1746,17 +1871,13 @@ img { -webkit-user-drag: none; }
               </div>
               <div class="info-toast" id="autoNextToast">Auto Next is only available for TV shows</div>
             </div>
-            <div class="toggle-item" id="tgPrev" role="switch" aria-checked="false" tabindex="0">
-              <span class="tg-switch"></span><span class="tg-label"><i class="fa-solid fa-backward-step" style="margin-right:6px;"></i>Prev</span>
-            </div>
-            <button class="tg-action" id="btnPrevEp" type="button"><i class="fa-solid fa-backward-step"></i> Prev Episode</button>
-            <div class="toggle-item" id="tgNext" role="switch" aria-checked="false" tabindex="0">
-              <span class="tg-switch"></span><span class="tg-label"><i class="fa-solid fa-forward-step" style="margin-right:6px;"></i>Next</span>
-            </div>
-            <button class="tg-action" id="btnNextEp" type="button"><i class="fa-solid fa-forward-step"></i> Next Episode</button>
+            <!-- t290: Prev/Next are plain buttons (no toggle switches) — shown
+                 for TV, hidden for movies; functionality unchanged -->
+            <button class="tg-action" id="btnPrevEp" type="button"><i class="fa-solid fa-backward-step"></i> Prev</button>
+            <button class="tg-action" id="btnNextEp" type="button"><i class="fa-solid fa-forward-step"></i> Next</button>
           </div>
           <div class="pc-right">
-            <button class="btn-report" id="reportBtn" type="button"><i class="fa-regular fa-flag"></i> Report</button>
+            <button class="btn-report" id="reportBtn" type="button"><i class="fa-regular fa-flag"></i><span> Report</span></button>
             <div class="dropdown-container">
               <button class="btn-bookmark" id="addToListBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="bookmarkDropdown">
                 <i class="fa-regular fa-bookmark" id="bookmarkIcon"></i>
@@ -1785,7 +1906,7 @@ img { -webkit-user-drag: none; }
           </div>
           <div class="gates-zone">
             <div class="gates-head">
-              <i class="fa-regular fa-torii-gate" style="color: rgb(116, 192, 252);"></i>
+              <i class="fa-solid fa-torii-gate" style="color: rgb(116, 192, 252);"></i>
               <span>Servers</span>
             </div>
             <div class="gates-scroll-wrap">
@@ -1800,10 +1921,6 @@ img { -webkit-user-drag: none; }
         <section class="seasons-section" id="seasonsSection">
           <div class="seasons-header">
             <h3>Watch More Seasons</h3>
-            <div class="seasons-controls">
-              <button class="gate-arrow left" id="seasonLeft" type="button" style="position:static;opacity:1;pointer-events:auto;" aria-label="Scroll seasons left">‹</button>
-              <button class="gate-arrow right" id="seasonRight" type="button" style="position:static;opacity:1;pointer-events:auto;" aria-label="Scroll seasons right">›</button>
-            </div>
           </div>
           <div class="seasons-scroll" id="seasonsScroll"></div>
         </section>
@@ -1828,7 +1945,7 @@ img { -webkit-user-drag: none; }
           <div class="rt-question" id="rtQuestion">How was this show?</div>
           <div class="rt-thanks" id="rtThanks">Thanks for rating!</div>
           <div class="rt-stars" id="rtStars"></div>
-          <div class="rt-hint" id="rtHint">Click a star to rate — half stars count too</div>
+          <div class="rt-hint" id="rtHint">Click a star to rate</div>
         </div>
         <div class="sk-rating" id="ratingSkeleton"></div>
 
@@ -1862,7 +1979,7 @@ img { -webkit-user-drag: none; }
           <div class="ceditor" id="ceditor">
             <div class="ceditor-avatarph" id="ceAvatar"><i class="fa-regular fa-user"></i></div>
             <div class="ceditor-main">
-              <div class="cas" id="casLine">Comment as <b>guest</b></div>
+              <div class="cas" id="casLine">You need to be signed in to comment. <button id="cLoginOpen" type="button">Sign in</button> to join the discussion.</div>
               <div class="cbox">
                 <div class="cbox-tools" id="cboxTools">
                   <button class="ct-btn ct-bold" data-md="bold" type="button" title="Bold"><b>B</b></button>
@@ -1874,11 +1991,15 @@ img { -webkit-user-drag: none; }
                   <button class="ct-btn" data-md="time" type="button" title="Insert timestamp"><i class="fa-regular fa-clock"></i></button>
                   <div class="ct-emoji-right">
                     <div style="position:relative;">
+                      <button class="ct-btn" id="emojiBtn" type="button" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+                      <div class="emoji-pop" id="emojiPop"><emoji-picker locale="en"></emoji-picker></div>
+                    </div>
+                    <div style="position:relative;">
                       <button class="ct-btn" id="gifBtn" type="button" title="GIF"><i class="fa-regular fa-image"></i></button>
                       <div class="gif-pop" id="gifPop">
-                        <input type="text" id="gifUrlInput" placeholder="Paste a GIF URL (https://…)">
+                        <input type="text" id="gifUrlInput" placeholder="Search or paste a GIF URL (https://…)">
                         <div class="gif-grid" id="gifGrid"></div>
-                        <div class="gif-hint">GIF links are stored as plain text and rendered when the comment loads. Trending suggestions load when available; pasting any GIF URL always works.</div>
+                        <div class="gif-hint">GIF links are stored as plain text and rendered when the comment loads. Search runs through the site's own rate-limited backend; pasting any GIF URL always works.</div>
                       </div>
                     </div>
                   </div>
@@ -1893,9 +2014,6 @@ img { -webkit-user-drag: none; }
                   </span>
                   <button class="csubmit" id="commentSubmit" type="button">Comment</button>
                 </div>
-              </div>
-              <div class="clogin-hint" id="cLoginHint" style="display:none;">
-                You need to be signed in to comment. <button id="cLoginOpen" type="button">Sign in</button> to join the discussion.
               </div>
             </div>
           </div>
@@ -2010,6 +2128,9 @@ img { -webkit-user-drag: none; }
     </div>
   </div>
 
+  <!-- t290: full-size view for GIFs posted in comments -->
+  <div id="gifLightbox" role="dialog" aria-label="GIF preview"><img id="gifLightboxImg" src="" alt="GIF preview"></div>
+
   <!-- Page-specific JS -->
   <script>
   (function () {
@@ -2029,8 +2150,8 @@ img { -webkit-user-drag: none; }
         rulesOk: 'watch:rulesok:v1',
         seasonCache: 'watch:seasons:v2:',      // + mediaKey  (permanent)
         epsCache: 'watch:eps:v2:',             // + mediaKey:s{n} (permanent)
-        rankCache: 'watch:rank:v2:',           // + type (30-day TTL)
-        mltCache: 'watch:mlt:v2:',             // + mediaKey (permanent)
+        rankCache: 'watch:rank:v3:',           // + type (30-day TTL; t290 criteria)
+        mltCache: 'watch:mlt:v3:',             // + mediaKey (permanent; t290 pool format)
         progress: 'wp:',                       // + uid|guest : mediaKey : s{n}e{e}
         lastMedia: 'wp:last:',
         bkSync: 'bk_sync_',                    // shared with info.html cross-tab sync
@@ -2041,10 +2162,54 @@ img { -webkit-user-drag: none; }
     };
 
     // ── Gates: 6 video-stream aggregators ─────────────────────────────────
+    // t290 DISPLAY ORDER (owner): old Gate 05 → new Gate 01, old Gate 06 →
+    // new Gate 02, old Gate 02 → new Gate 03, old Gate 03 → new Gate 04,
+    // old Gate 04 → new Gate 05, old Gate 01 → new Gate 06. The `key`
+    // values stay bound to their origin so a previously saved gate choice
+    // keeps pointing at the same provider after renumbering.
     // build(type, id, s, e, opts) → iframe src;  events: array of message
     // types this gate emits (for the watchdog + progress pipeline).
     const GATES = [
-      { key: 'gate-01', label: 'Gate 01', origin: 'https://vidlink.pro',
+      { key: 'gate-05', label: 'Gate 01', origin: 'https://vidly.pro',
+        build(t, id, s, e, o) {
+          const p = [];
+          if (o.autoplay) p.push('autoplay=1');
+          if (o.startAt > 10) p.push('t=' + Math.floor(o.startAt));
+          const base = t === 'tv' ? `https://vidly.pro/tv/${id}/${s}/${e}` : `https://vidly.pro/movie/${id}`;
+          return base + (p.length ? '?' + p.join('&') : '');
+        },
+        events: ['VIDLY_PLAYER_EVENT', 'SYNC_HISTORY'] },
+      { key: 'gate-06', label: 'Gate 02', origin: 'https://vidup.to',
+        build(t, id, s, e, o) {
+          const p = ['autoPlay=' + (o.autoplay ? 'true' : 'false')];
+          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
+          const base = t === 'tv' ? `https://vidup.to/tv/${id}/${s}/${e}` : `https://vidup.to/movie/${id}`;
+          return base + '?' + p.join('&');
+        },
+        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
+      { key: 'gate-02', label: 'Gate 03', origin: 'https://vidnest.fun',
+        build(t, id, s, e, o) {
+          const p = [];
+          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
+          const base = t === 'tv' ? `https://vidnest.fun/tv/${id}/${s}/${e}` : `https://vidnest.fun/movie/${id}`;
+          return base + (p.length ? '?' + p.join('&') : '');
+        },
+        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
+      { key: 'gate-03', label: 'Gate 04', origin: 'https://vidfast.vc',
+        build(t, id, s, e, o) {
+          const p = ['autoPlay=' + (o.autoplay ? 'true' : 'false')];
+          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
+          const base = t === 'tv' ? `https://vidfast.vc/tv/${id}/${s}/${e}` : `https://vidfast.vc/movie/${id}`;
+          return base + '?' + p.join('&');
+        },
+        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
+      { key: 'gate-04', label: 'Gate 05', origin: 'https://play.xpass.top',
+        build(t, id, s, e, o) {
+          const base = t === 'tv' ? `https://play.xpass.top/e/tv/${id}/${s}/${e}` : `https://play.xpass.top/e/movie/${id}`;
+          return base;
+        },
+        events: ['__postMessage__', 'player.event'] },
+      { key: 'gate-01', label: 'Gate 06', origin: 'https://vidlink.pro',
         build(t, id, s, e, o) {
           const p = [];
           if (o.theme) p.push('primaryColor=' + o.theme);
@@ -2056,45 +2221,6 @@ img { -webkit-user-drag: none; }
           return base + (p.length ? '?' + p.join('&') : '');
         },
         events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
-      { key: 'gate-02', label: 'Gate 02', origin: 'https://vidnest.fun',
-        build(t, id, s, e, o) {
-          const p = [];
-          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
-          const base = t === 'tv' ? `https://vidnest.fun/tv/${id}/${s}/${e}` : `https://vidnest.fun/movie/${id}`;
-          return base + (p.length ? '?' + p.join('&') : '');
-        },
-        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
-      { key: 'gate-03', label: 'Gate 03', origin: 'https://vidfast.vc',
-        build(t, id, s, e, o) {
-          const p = ['autoPlay=' + (o.autoplay ? 'true' : 'false')];
-          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
-          const base = t === 'tv' ? `https://vidfast.vc/tv/${id}/${s}/${e}` : `https://vidfast.vc/movie/${id}`;
-          return base + '?' + p.join('&');
-        },
-        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
-      { key: 'gate-04', label: 'Gate 04', origin: 'https://play.xpass.top',
-        build(t, id, s, e, o) {
-          const base = t === 'tv' ? `https://play.xpass.top/e/tv/${id}/${s}/${e}` : `https://play.xpass.top/e/movie/${id}`;
-          return base;
-        },
-        events: ['__postMessage__', 'player.event'] },
-      { key: 'gate-05', label: 'Gate 05', origin: 'https://vidly.pro',
-        build(t, id, s, e, o) {
-          const p = [];
-          if (o.autoplay) p.push('autoplay=1');
-          if (o.startAt > 10) p.push('t=' + Math.floor(o.startAt));
-          const base = t === 'tv' ? `https://vidly.pro/tv/${id}/${s}/${e}` : `https://vidly.pro/movie/${id}`;
-          return base + (p.length ? '?' + p.join('&') : '');
-        },
-        events: ['VIDLY_PLAYER_EVENT', 'SYNC_HISTORY'] },
-      { key: 'gate-06', label: 'Gate 06', origin: 'https://vidup.to',
-        build(t, id, s, e, o) {
-          const p = ['autoPlay=' + (o.autoplay ? 'true' : 'false')];
-          if (o.startAt > 10) p.push('startAt=' + Math.floor(o.startAt));
-          const base = t === 'tv' ? `https://vidup.to/tv/${id}/${s}/${e}` : `https://vidup.to/movie/${id}`;
-          return base + '?' + p.join('&');
-        },
-        events: ['PLAYER_EVENT', 'MEDIA_DATA'] },
     ];
 
     /* ═══════════════════════════════════════════════════════════════════
@@ -2104,7 +2230,7 @@ img { -webkit-user-drag: none; }
       type: null, id: null, slug: null, season: null, episode: null,
       title: '', data: null, epList: [], epBatches: 1, epBatch: 1,
       gateIdx: 0, gateUserPicked: false, watchdog: null, gateAlive: false,
-      settings: { expand: false, autoPlay: true, autoNext: false, prev: false, next: false, gate: 'gate-01' },
+      settings: { expand: false, autoPlay: true, autoNext: false, gate: 'gate-05' },
       currentUser: null, selectedStatuses: [], bookmarkRowId: null, dropdownTimer: null, noSelTimer: null,
       gateDead: {}, lastProgressAt: 0, lastPayload: null, currentPos: 0, currentDur: 0,
       searchQ: '', viewMode: 'list',
@@ -2245,15 +2371,17 @@ img { -webkit-user-drag: none; }
         const raw = localStorage.getItem(swrKey());
         if (!raw) return null;
         const box = JSON.parse(raw);
-        if (!box || !box.data || (Date.now() - box.at) > 2 * 3600 * 1000) { localStorage.removeItem(SWR_KEY); return null; }
+        if (!box || !box.data || (Date.now() - box.at) > 2 * 3600 * 1000) { localStorage.removeItem(swrKey()); return null; }
         return box.data;
       } catch { return null; }
     }
     function swrPut(d) {
       try {
         const json = JSON.stringify({ at: Date.now(), data: d });
-        if (json.length > 1800000) return;
-        localStorage.setItem(swrKey(), json);
+        // t290: 600KB cap (was 1.8MB) — several of these can exhaust the
+        // origin's localStorage quota, which silently broke auth persistence
+        if (json.length > 600000) return;
+        (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(swrKey(), json);
       } catch {}
     }
 
@@ -2290,7 +2418,7 @@ img { -webkit-user-drag: none; }
     async function refreshDetails(fromCache) {
       if (_detailsInFlight) return;
       _detailsInFlight = true;
-      const appendQs = 'append_to_response=credits,videos,external_ids,images,content_ratings,release_dates,recommendations,similar&include_image_language=en,null';
+      const appendQs = 'append_to_response=credits,videos,external_ids,images,content_ratings,release_dates,recommendations,similar,alternative_titles&include_image_language=en,null';
       try {
         const d = await fetchJson(`${CONFIG.TUMI}/${S.type}/${S.id}?${appendQs}`);
         if (!d || (!d.id && !d.title && !d.name)) throw new Error('empty payload');
@@ -2361,7 +2489,7 @@ img { -webkit-user-drag: none; }
           runtime: e.runtime || null, vote: e.vote_average || null,
         }));
         S.epList = eps;
-        try { localStorage.setItem(ck, JSON.stringify({ at: Date.now(), episodes: eps })); } catch {}
+        try { (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(ck, JSON.stringify({ at: Date.now(), episodes: eps })); } catch {}
         renderEpisodes();
       } catch (e) {
         console.warn('[watch] season fetch failed:', e.message);
@@ -2377,7 +2505,11 @@ img { -webkit-user-drag: none; }
     function epTitleOf(ep) {
       if (S.type === 'movie') return `Episode 01 - ${S.title || 'Movie'}`;
       const hasTitle = ep && ep.name && ep.name.trim();
-      if (!hasTitle) return `Episode ${String(ep.ep).padStart(2, '0')} - ${S.title || 'Show'}`;
+      // t290: TMDB falls back to names like "Episode 01" — showing it after the
+      // label duplicates the episode number ("Episode 01: Episode 01"). Treat
+      // any "Episode NN"-shaped name as no title.
+      const dedup = hasTitle && !/^episode\s*\d+$/i.test(ep.name.trim());
+      if (!dedup) return `Episode ${String(ep.ep).padStart(2, '0')}`;
       return `Episode ${String(ep.ep).padStart(2, '0')}: ${ep.name}`;
     }
 
@@ -2573,7 +2705,9 @@ img { -webkit-user-drag: none; }
         row2.textContent = 'Episode 01';
       } else {
         const ep = S.epList.find(e => parseInt(e.ep, 10) === parseInt(S.episode, 10));
-        if (ep && ep.name && ep.name.trim()) {
+        // t290: same dedupe as the sidebar — an "Episode NN"-shaped TMDB name
+        // must never render as "Episode 01: Episode 01"
+        if (ep && ep.name && ep.name.trim() && !/^episode\s*\d+$/i.test(ep.name.trim())) {
           row2.textContent = `Episode ${String(S.episode).padStart(2, '0')}: ${ep.name}`;
         } else {
           row2.textContent = `Episode ${String(S.episode).padStart(2, '0')}`;
@@ -2592,13 +2726,17 @@ img { -webkit-user-drag: none; }
         if (!seasons.length) { sec.classList.remove('show'); return; }
         sec.classList.add('show');
         const slug = S.slug || slugify(S.title);
+        const showPoster = S.data && S.data.poster_path ? `https://image.tmdb.org/t/p/w300${S.data.poster_path}` : '';
         $('seasonsScroll').innerHTML = seasons.map(season => {
           const num = season.season_number;
           const seasonTitle = season.name || `Season ${num}`;
-          const poster = season.poster_path ? `https://image.tmdb.org/t/p/w300${season.poster_path}` : '';
+          // t290: seasons without their own art fall back to the show poster
+          // (marked data-fb → rendered slightly blurred, never mistaken for
+          // real season art); true placeholder only when nothing exists.
+          const poster = season.poster_path ? `https://image.tmdb.org/t/p/w300${season.poster_path}` : showPoster;
           const isCurrent = num === parseInt(S.season, 10);
           const img = poster
-            ? `<img src="${poster}" alt="${esc(seasonTitle)}" loading="lazy">`
+            ? `<img src="${poster}" alt="${esc(seasonTitle)}" loading="lazy"${season.poster_path ? '' : ' data-fb="1"'}>`
             : `<div class="season-img-placeholder"><i class="fa-regular fa-image" style="font-size:1.4rem;"></i></div>`;
           return `<a href="${watchUrl('tv', S.id, slug, num, 1)}" class="season-card${isCurrent ? ' current-season' : ''}">
             ${img}
@@ -2606,15 +2744,7 @@ img { -webkit-user-drag: none; }
             <div class="season-info-overlay"><span class="season-number">Season ${num}</span></div>
           </a>`;
         }).join('');
-        wireSeasonArrows();
       });
-    }
-
-    function wireSeasonArrows() {
-      const sc = $('seasonsScroll');
-      const l = $('seasonLeft'), r = $('seasonRight');
-      l.addEventListener('click', () => sc.scrollBy({ left: -260, behavior: 'smooth' }));
-      r.addEventListener('click', () => sc.scrollBy({ left: 260, behavior: 'smooth' }));
     }
 
     /* ═══════════════════════════════════════════════════════════════════
@@ -2895,18 +3025,12 @@ img { -webkit-user-drag: none; }
       set('tgExpand', 'expand');
       set('tgAutoPlay', 'autoPlay');
       set('tgAutoNext', 'autoNext');
-      set('tgPrev', 'prev');
-      set('tgNext', 'next');
       $('watchGrid').classList.toggle('expanded', !!S.settings.expand);
       $('commentsBand').classList.toggle('expanded-mode', !!S.settings.expand);
-      // prev/next action buttons appear only when the toggle is ON (tv only)
+      // t290: Prev/Next are plain action buttons — TV only, no toggles
       const tv = S.type === 'tv';
-      $('btnPrevEp').classList.toggle('show', tv && !!S.settings.prev);
-      $('btnNextEp').classList.toggle('show', tv && !!S.settings.next);
-      $('tgPrev').classList.toggle('disabled', !tv);
-      $('tgNext').classList.toggle('disabled', !tv);
-      // tgAutoNext stays clickable on movies — the click handler shows the
-      // info toast instead of toggling (spec behaviour)
+      $('btnPrevEp').classList.toggle('show', tv);
+      $('btnNextEp').classList.toggle('show', tv);
     }
 
     function wireToggles() {
@@ -2923,8 +3047,6 @@ img { -webkit-user-drag: none; }
       };
       toggle('tgExpand', 'expand');
       toggle('tgAutoPlay', 'autoPlay', () => loadGate(true));
-      toggle('tgPrev', 'prev');
-      toggle('tgNext', 'next');
       // Auto Next: TV-only — clicking it on a movie shows an info toast under
       // the button instead of toggling (spec). The element stays clickable so
       // the toast actually fires.
@@ -2982,8 +3104,9 @@ img { -webkit-user-drag: none; }
     }
 
     async function loadSettings() {
-      // default: Auto Play ON until a user decision exists (spec)
-      S.settings = { expand: false, autoPlay: true, autoNext: false, prev: false, next: false, gate: 'gate-01' };
+      // default: Auto Play ON until a user decision exists (spec);
+      // default gate = the first slot in the t290 display order (vidly)
+      S.settings = { expand: false, autoPlay: true, autoNext: false, gate: 'gate-05' };
       try {
         const raw = localStorage.getItem(CONFIG.LS.settings);
         if (raw) S.settings = { ...S.settings, ...JSON.parse(raw) };
@@ -3057,6 +3180,41 @@ img { -webkit-user-drag: none; }
         : `<div class="row"><b>${label}</b><span class="val">${esc(value)}</span></div>`;
     }
 
+    /* t290: season name from the release month — Winter (Dec-Feb), Spring
+       (Mar-May), Summer (Jun-Aug), Fall (Sep-Nov) — accurate for movies
+       (release month) and TV (first-air month). */
+    function seasonOf(dateStr) {
+      if (!dateStr) return null;
+      try {
+        const m = parseInt(String(dateStr).slice(5, 7), 10);
+        if (!(m >= 1 && m <= 12)) return null;
+        if (m === 12 || m <= 2) return 'Winter';
+        if (m <= 5) return 'Spring';
+        if (m <= 8) return 'Summer';
+        return 'Fall';
+      } catch { return null; }
+    }
+    /* t290: TMDB alternative titles → synonyms list ("|"-separated).
+       tv → alternative_titles.results[], movie → alternative_titles.titles[]. */
+    function synonymsOf(d) {
+      try {
+        const at = d.alternative_titles || {};
+        const raw = S.type === 'tv' ? (at.results || []) : (at.titles || []);
+        const main = String(d.title || d.name || '').toLowerCase();
+        const orig = String(d.original_title || d.original_name || '').toLowerCase();
+        const out = [];
+        for (const r of raw) {
+          const t = String(r.title || r.name || '').trim();
+          if (!t) continue;
+          const tl = t.toLowerCase();
+          if (tl === main || tl === orig) continue;
+          if (!out.some(x => x.toLowerCase() === tl)) out.push(t);
+          if (out.length >= 5) break;
+        }
+        return out;
+      } catch { return []; }
+    }
+
     function renderDetailsCard() {
       const d = S.data;
       if (!d) return;
@@ -3083,58 +3241,85 @@ img { -webkit-user-drag: none; }
       const genres = (d.genres || []).map(g => ({ name: g.name, id: g.id }));
       const cast = (((d.credits || {}).cast) || []).slice(0, 8).map(c => c.name).filter(Boolean);
       const studios = (d.production_companies || []).slice(0, 3).map(c => c.name).filter(Boolean);
+      const synonyms = synonymsOf(d);
 
+      // t290: every standard field always renders a row — "N/A" when the
+      // source returned nothing (same policy as info.html details grid)
+      const NA = 'N/A';
       let rows = '';
-      rows += row('Title', title);
-      rows += row('Original', d.original_title || d.original_name || 'N/A');
+      // Row: Title | Original (side-by-side)
+      const orig = d.original_title || d.original_name || '';
+      rows += `<div class="row-pair">` +
+        `<div class="row"><b>Title</b><span class="val">${esc(title || NA)}</span></div>` +
+        `<div class="row"><b>Original</b><span class="val">${esc(orig || NA)}</span></div>` +
+        `</div>`;
+      // Synonyms — directly BELOW the Title (left cell of the next pair when
+      // no other pair follows, full-width row here)
+      rows += row('Synonyms', synonyms.length ? synonyms.join(' | ') : NA);
       const countryList = (d.production_countries || []).map(c => regionName(c.iso_3166_1)).filter(Boolean);
-      rows += row('Country', countryList.length ? [...new Set(countryList)].join(', ') : 'N/A');
+      rows += row('Country', countryList.length ? [...new Set(countryList)].join(', ') : NA);
       if (genres.length) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
         rows += row('Genres', `<div class="genre-tags">${genres.map(g =>
           `<a class="genre-tag" href="/${seg}/genre/${slugify(g.name)}">${esc(g.name)}</a>`).join('')}</div>`, true);
+      } else {
+        rows += row('Genres', NA);
       }
       if (d.status) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
         rows += row('Status', `<a href="/${seg}/status/${slugify(String(d.status))}">${esc(String(d.status))}</a>`, true);
+      } else {
+        rows += row('Status', NA);
       }
+      // Row: First Air Date / Release Date | Premiered ({season} {year})
       const date = d.release_date || d.first_air_date;
+      const dateLabel = S.type === 'movie' ? 'Release Date' : 'First Air Date';
+      let dateVal = NA, premieredVal = NA;
       if (date) {
         try {
           const dd = new Date(date);
-          rows += row('Premiered', dd.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
-          rows += row(S.type === 'movie' ? 'Release Date' : 'First Air Date',
-                      dd.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }));
-        } catch { rows += row('Premiered', 'N/A'); }
-      } else { rows += row('Premiered', 'N/A'); }
+          dateVal = dd.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        } catch {}
+        const season = seasonOf(date);
+        premieredVal = season ? `${season} ${String(date).slice(0, 4)}` : (year || NA);
+      }
+      rows += `<div class="row-pair">` +
+        `<div class="row"><b>${dateLabel}</b><span class="val">${esc(dateVal)}</span></div>` +
+        `<div class="row"><b>Premiered</b><span class="val">${esc(premieredVal)}</span></div>` +
+        `</div>`;
       if (S.type === 'tv') {
-        rows += row('Seasons', d.number_of_seasons ? String(d.number_of_seasons) : 'N/A');
-        rows += row('Episodes', d.number_of_episodes ? String(d.number_of_episodes) : 'N/A');
+        rows += row('Seasons', d.number_of_seasons ? String(d.number_of_seasons) : NA);
+        rows += row('Episodes', d.number_of_episodes ? String(d.number_of_episodes) : NA);
       } else {
-        rows += row('Runtime', d.runtime ? fmtDuration(d.runtime) : 'N/A');
+        rows += row('Runtime', d.runtime ? fmtDuration(d.runtime) : NA);
       }
       try {
         const langDn = new Intl.DisplayNames(['en'], { type: 'language' });
-        rows += row('Original Language', d.original_language ? (langDn.of(d.original_language) || d.original_language) : 'N/A');
-      } catch { rows += row('Original Language', d.original_language || 'N/A'); }
+        rows += row('Original Language', d.original_language ? (langDn.of(d.original_language) || d.original_language) : NA);
+      } catch { rows += row('Original Language', d.original_language || NA); }
       const spoken = (d.spoken_languages || []).map(l => l.english_name || l.name).filter(Boolean);
-      if (spoken.length) rows += row('Spoken Languages', [...new Set(spoken)].join(', '));
+      rows += row('Spoken Languages', spoken.length ? [...new Set(spoken)].join(', ') : NA);
       if (S.type === 'tv') {
         const networks = (d.networks || []).map(n => n.name).filter(Boolean);
-        if (networks.length) rows += row('Network' + (networks.length > 1 ? 's' : ''), networks.join(', '));
+        rows += row('Network' + (networks.length > 1 ? 's' : ''), networks.length ? networks.join(', ') : NA);
         const creators = ((d.created_by || []) || []).map(c => c.name).filter(Boolean);
-        if (creators.length) rows += row('Created By', creators.join(', '));
+        rows += row('Created By', creators.length ? creators.join(', ') : NA);
       }
       if (studios.length) {
         const seg = S.type === 'movie' ? 'movie' : 'tv';
         rows += row('Studio' + (studios.length > 1 ? 's' : ''), studios.map(s =>
           `<a class="genre-tag" href="/${seg}/studio/${slugify(s)}">${esc(s)}</a>`).join(' '), true);
+      } else {
+        rows += row(S.type === 'tv' ? 'Studios' : 'Studio', NA);
       }
-      if (d.vote_average) {
-        rows += row('Score', `<span class="score-row"><span class="sc"><i class="fa-solid fa-star"></i>TMDB ${d.vote_average.toFixed(1)}</span>${d.vote_count ? `<span class="sc" style="font-size:0.66rem;">${Number(d.vote_count).toLocaleString()} votes</span>` : ''}</span>`, true);
-      }
+      // t290: score shows the TMDB score only (vote count removed)
+      rows += row('Score', d.vote_average
+        ? `<span class="score-row"><span class="sc"><i class="fa-solid fa-star"></i>TMDB ${d.vote_average.toFixed(1)}</span></span>`
+        : NA, true);
       if (d.popularity) rows += row('Popularity', '#' + Number(d.popularity).toLocaleString('en-US', { maximumFractionDigits: 0 }));
+      else rows += row('Popularity', NA);
       if (cast.length) rows += row('Cast', `<div class="cast-pills">${cast.map(c => `<span class="cast-pill">${esc(c)}</span>`).join('')}</div>`, true);
+      else rows += row('Cast', NA);
 
       $('detailsCard').innerHTML = `
         <div class="dc-hero">
@@ -3142,11 +3327,12 @@ img { -webkit-user-drag: none; }
           <div class="dc-head">
             <h1 class="dc-title">${esc(title)}</h1>
             <div class="dc-tags">
-              ${cert ? `<span class="dc-tag">${esc(cert)}</span>` : ''}
               <span class="dc-tag hd">HD</span>
-              ${year ? `<span class="dc-tag">${year}</span>` : ''}
+              ${year ? `<span class="dc-tag">${year}</span>` : `<span class="dc-tag">N/A</span>`}
+              <span class="dc-tag">${S.type === 'movie' ? 'Movie' : 'TV'}</span>
+              <span class="dc-tag cert">${esc(cert || 'N/A')}</span>
             </div>
-            <div class="dc-kind">${S.type === 'movie' ? 'Movie' : 'TV Show'}${S.type === 'tv' && d.number_of_episodes ? ` • ${d.number_of_episodes} Episodes` : ''}</div>
+            <div class="dc-kind">${S.type === 'movie' ? 'Movie' : 'TV Show'}</div>
           </div>
         </div>
         ${d.overview ? `
@@ -3193,6 +3379,22 @@ img { -webkit-user-drag: none; }
         wrap.appendChild(btn);
       }
       wireStars();
+    }
+
+    // t290: the reaction-name pill shows on hover AND on click/focus — on
+    // touch devices there is no hover, so tapping a star flashes its label
+    function flashStarLabel(n, ms = 1600) {
+      document.querySelectorAll('#rtStars .rt-label-pill').forEach(p => { p.style.opacity = '0'; });
+      const btn = document.querySelector(`#rtStars .rt-star[data-n="${n}"]`);
+      if (!btn) return;
+      const pill = btn.querySelector('.rt-label-pill');
+      if (!pill) return;
+      pill.style.opacity = '1';
+      pill.style.transform = 'translateX(-50%) scale(1)';
+      clearTimeout(btn._pillT);
+      btn._pillT = setTimeout(() => {
+        if (!btn.matches(':hover')) { pill.style.opacity = '0'; pill.style.transform = 'translateX(-50%) scale(0.9)'; }
+      }, ms);
     }
 
     function starFillClasses(stars /* float 0.5 steps */) {
@@ -3255,6 +3457,8 @@ img { -webkit-user-drag: none; }
         const isHalf = (e.clientX - rect.left) < rect.width / 2;
         const n = parseInt(btn.dataset.n, 10);
         const stars = isHalf ? n - 0.5 : n;
+        // t290: reaction name always shows on click too (touch devices)
+        flashStarLabel(n);
         if (!S.currentUser) {
           toast('Sign in to rate this ' + (S.type === 'movie' ? 'movie' : 'show'), 'info');
           if (typeof window.openLoginModal === 'function') window.openLoginModal();
@@ -3293,6 +3497,31 @@ img { -webkit-user-drag: none; }
       }
       $('ratingCard').style.display = 'block';
       $('ratingSkeleton').style.display = 'none';
+      startRatingPoll();
+    }
+
+    /* t290: near-real-time rating count — a light poll (15s, only while the
+       tab is visible) keeps every user's card in sync with the newest vote;
+       the count already on screen stays until the poll detects a change. */
+    let _ratingPollT = null;
+    function startRatingPoll() {
+      stopRatingPoll();
+      _ratingPollT = setInterval(async () => {
+        if (document.visibilityState !== 'visible' || !S.data) return;
+        try {
+          const j = await watchApi(`/rating?media=${encodeURIComponent(mediaKey())}`).then(r => r.json());
+          if (j && j.ok) {
+            const changed = (j.count || 0) !== S.rating.count;
+            S.rating.count = j.count || 0;
+            S.rating.avg10 = j.avg10;
+            updateRatingUI();
+            if (changed) S._ratingChanged = true;
+          }
+        } catch {}
+      }, 15000);
+    }
+    function stopRatingPoll() {
+      if (_ratingPollT) { clearInterval(_ratingPollT); _ratingPollT = null; }
     }
 
     function updateRatingUI() {
@@ -3599,8 +3828,23 @@ img { -webkit-user-drag: none; }
       } catch {}
       try {
         const j = await fetchJson(`${CONFIG.TUMI}/${S.type}/popular?language=en-US&page=1`);
-        const items = (j.results || [])
-          .filter(r => r.poster_path && (r.title || r.name))
+        // t290: "truly peak" top ranking — popularity alone let 4.8/6.7-score
+        // shows in. Require a credible TMDB score (≥7.0 with ≥300 votes) and
+        // relax progressively so the list is never empty.
+        const TIERS = [
+          r => (r.vote_average || 0) >= 7.0 && (r.vote_count || 0) >= 300,
+          r => (r.vote_average || 0) >= 6.5 && (r.vote_count || 0) >= 100,
+          r => (r.vote_average || 0) >= 5.5,
+          () => true,
+        ];
+        const base = (j.results || []).filter(r => r.poster_path && (r.title || r.name));
+        let picked = [];
+        for (const tier of TIERS) {
+          picked = base.filter(tier);
+          if (picked.length >= 10) break;
+        }
+        if (!picked.length) picked = base;
+        const items = picked
           .slice(0, 10)
           .map(r => ({
             id: r.id, type: S.type,
@@ -3613,7 +3857,7 @@ img { -webkit-user-drag: none; }
             genre: (r.genre_ids || []).map(gid => TMDB_GENRE_MAP[gid]).filter(Boolean)[0] || '',
           }));
         if (!items.length) { $('rankSection').style.display = 'none'; return; }
-        try { localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), items })); } catch {}
+        try { (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(cacheKey, JSON.stringify({ at: Date.now(), items })); } catch {}
         renderRanking(items, $('rankList'));
         renderRanking(items, $('rankListMobile'));
       } catch (e) {
@@ -3647,16 +3891,18 @@ img { -webkit-user-drag: none; }
         // NOTE: outer card is a DIV (nested <a> inside <a> gets split by the
         // HTML parser, which ejected the genre chip out of the card); the
         // card navigates via data-href + delegated click below.
+        // t290: icons fixed to the free solid set (fa-light is Pro-only and
+        // rendered as tofu); top-3 numbers get distinct rank colors.
         return `<div class="rank-card" data-href="${infoHref}" role="link" tabindex="0" aria-label="${esc(it.title)}">
           ${it.backdrop ? `<span class="rank-bg" style="background-image:url('${it.backdrop}')"></span>` : ''}
-          <span class="rank-num${top3 ? ' top3' : ''}">${rank}</span>
+          <span class="rank-num${top3 ? ' top3 r' + rank : ''}">${rank}</span>
           <span class="rank-poster-wrap"><img src="${it.poster}" alt="${esc(it.title)}" loading="lazy"></span>
           <span class="rank-body">
             <span class="rank-title">${esc(it.title)}</span>
             <span class="rank-meta">
-              ${it.score ? `<i class="fa-regular fa-star"></i>${it.score}<span class="sep">·</span>` : ''}
-              <i class="${it.type === 'movie' ? 'fa-light fa-video' : 'fa-regular fa-tv'}"></i>${it.type === 'movie' ? 'Movie' : 'TV'}${year ? `<span class="sep">·</span>${year}` : ''}
-              <span class="sep">·</span><i class="fa-light fa-fire-flame-curved"></i>${Number(it.pop || 0).toLocaleString()}
+              ${it.score ? `<i class="fa-solid fa-star"></i>${it.score}<span class="sep">·</span>` : ''}
+              <i class="fa-solid ${it.type === 'movie' ? 'fa-film' : 'fa-tv'}"></i>${it.type === 'movie' ? 'Movie' : 'TV'}${year ? `<span class="sep">·</span>${year}` : ''}
+              <span class="sep">·</span><i class="fa-solid fa-fire-flame-curved"></i>${Number(it.pop || 0).toLocaleString()}
             </span>
             <span style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
               ${it.genre ? `<a class="rank-genre" href="/${seg}/genre/${slugify(it.genre)}">${esc(it.genre)}</a>` : ''}
@@ -3667,10 +3913,22 @@ img { -webkit-user-drag: none; }
     }
 
     /* ═══════════════════════════════════════════════════════════════════
-       MORE LIKE THIS (genre-based, popularity desc, recent years,
-       permanent per-title localStorage — same grid as info RFY)
+       MORE LIKE THIS (genre-based, popularity desc, DYNAMIC recent-years
+       window, full completed rows on every viewport — same grid as info RFY)
     ═══════════════════════════════════════════════════════════════════ */
-    const MLT_MIN_YEAR = 2019; // "modern current recent few years" filter
+    // t290: the recency window auto-adapts to the current year (never stale)
+    const MLT_YEAR_WINDOW = 7;   // “recent few years” = currentYear-7 → today
+    function mltMinYear() { return new Date().getFullYear() - MLT_YEAR_WINDOW; }
+    // live column count of the MLT grid (mirrors whatever the CSS resolves to)
+    function calcMltCols() {
+      const grid = $('mltGrid');
+      try {
+        const n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;
+        if (n > 0) return n;
+      } catch {}
+      return 4;
+    }
+    const MLT_ROWS = 4;          // owner spec: four complete rows
     async function loadMoreLikeThis() {
       const d = S.data;
       const grid = $('mltGrid');
@@ -3688,57 +3946,108 @@ img { -webkit-user-drag: none; }
       } catch {}
       const genreIds = (d.genres || []).map(g => g.id).filter(Boolean).slice(0, 2);
       if (!genreIds.length) { grid.innerHTML = '<div class="ep-empty">No recommendations available.</div>'; return; }
+      const selfId = parseInt(S.id, 10);
+      const toItem = r => ({
+        id: r.id, type: S.type,
+        title: r.title || r.name,
+        poster: r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : '',
+        score: r.vote_average ? r.vote_average.toFixed(1) : null,
+        date: r.release_date || r.first_air_date || '',
+      });
+      const push = (items, r) => {
+        if (!r || items.length >= 60) return;
+        if (!r.title && !r.name) return;
+        if (r.id === selfId) return;
+        if (items.some(x => x.id === r.id)) return;
+        items.push(toItem(r));
+      };
+      let pool = [];
       try {
+        // 1. TMDB's own recommendations for this title (best matches first)
+        const rec = (d.recommendations || {}).results || [];
+        rec.forEach(r => push(pool, r));
+        // 2. discover top-up: recent-years window, popularity desc (2 pages)
         const dateKey = S.type === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte';
-        const sortKey = S.type === 'movie' ? 'primary_release_date.desc' : 'first_air_date.desc';
-        // first genre gets priority; popular-and-recent within it (owner spec)
-        const url = `${CONFIG.TUMI}/discover/${S.type}?with_genres=${genreIds.join(',')}&sort_by=popularity.desc&${dateKey}=${MLT_MIN_YEAR}-01-01&include_adult=false&language=en-US&page=1`;
-        const j = await fetchJson(url);
-        let items = (j.results || [])
-          .filter(r => r.poster_path && r.id !== parseInt(S.id, 10))
-          .slice(0, 12)
-          .map(r => ({
-            id: r.id, type: S.type,
-            title: r.title || r.name,
-            poster: `https://image.tmdb.org/t/p/w342${r.poster_path}`,
-            score: r.vote_average ? r.vote_average.toFixed(1) : null,
-            date: r.release_date || r.first_air_date || '',
-          }));
-        if (items.length < 8) {
-          // widen: drop the recency filter and top up by popularity
-          const j2 = await fetchJson(`${CONFIG.TUMI}/discover/${S.type}?with_genres=${genreIds.join(',')}&sort_by=popularity.desc&include_adult=false&language=en-US&page=1`);
-          for (const r of (j2.results || [])) {
-            if (items.length >= 12) break;
-            if (!r.poster_path || r.id === parseInt(S.id, 10)) continue;
-            if (items.some(x => x.id === r.id)) continue;
-            items.push({ id: r.id, type: S.type, title: r.title || r.name,
-              poster: `https://image.tmdb.org/t/p/w342${r.poster_path}`,
-              score: r.vote_average ? r.vote_average.toFixed(1) : null,
-              date: r.release_date || r.first_air_date || '' });
-          }
+        const minYear = mltMinYear();
+        for (const page of [1, 2]) {
+          const url = `${CONFIG.TUMI}/discover/${S.type}?with_genres=${genreIds.join(',')}&sort_by=popularity.desc&${dateKey}=${minYear}-01-01&include_adult=false&language=en-US&page=${page}`;
+          const j = await fetchJson(url);
+          (j.results || []).forEach(r => push(pool, r));
         }
-        if (!items.length) { grid.innerHTML = '<div class="ep-empty">No recommendations available.</div>'; return; }
-        try { localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), items })); } catch {}
-        renderMlt(items);
+        // 3. still short → drop the recency filter (any year, popularity desc)
+        if (pool.length < 28) {
+          const j2 = await fetchJson(`${CONFIG.TUMI}/discover/${S.type}?with_genres=${genreIds.join(',')}&sort_by=popularity.desc&include_adult=false&language=en-US&page=1`);
+          (j2.results || []).forEach(r => push(pool, r));
+        }
       } catch (e) {
         console.warn('[watch] mlt fetch failed:', e.message);
-        grid.innerHTML = '<div class="ep-empty">Could not load recommendations.</div>';
       }
+      if (!pool.length) { grid.innerHTML = '<div class="ep-empty">No recommendations available.</div>'; return; }
+      try { (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(cacheKey, JSON.stringify({ at: Date.now(), items: pool })); } catch {}
+      renderMlt(pool);
     }
 
     function renderMlt(items) {
       const grid = $('mltGrid');
-      grid.innerHTML = items.map(it => {
+      // t290: trim the pool to an exact multiple of the LIVE column count so
+      // the last row is always complete (index.html pagination behaviour);
+      // 4 full rows maximum, resized on window resize without refetching.
+      function trimFull() {
+        const cols = calcMltCols();
+        const fullRows = Math.floor(items.length / cols) * cols;
+        const target = Math.min(Math.max(fullRows, cols), MLT_ROWS * cols);
+        return items.slice(0, target);
+      }
+      let shown = trimFull();
+      grid.innerHTML = shown.map(it => {
         const seg = it.type === 'movie' ? 'movie' : 'tv';
         const year = (it.date || '').slice(0, 4);
+        const typeLabel = it.type === 'movie' ? 'Movie' : 'TV-Series';
+        const hasPoster = !!it.poster;
+        const posterStyle = hasPoster ? `background-image:url('${it.poster}');` : '';
         return `<a class="mlt-card" href="/info/${seg}/tmdb-${seg}-${it.id}/${slugify(it.title)}">
-          <img src="${it.poster}" alt="${esc(it.title)}" loading="lazy">
-          <div class="mlt-info">
-            <div class="mlt-title">${esc(it.title)}</div>
-            <div class="mlt-meta">${it.score ? `<i class="fa-solid fa-star"></i>${it.score}` : ''}${year ? `<span>·</span>${year}` : ''}</div>
+          <div class="mlt-poster${hasPoster ? '' : ' no-image'}" style="${posterStyle}">
+            <span class="quality-badge">HD</span>
+            ${it.score ? `<span class="score-badge"><i class="fa-solid fa-star"></i>${it.score}</span>` : ''}
+            <div class="play-overlay"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="white"/></svg></div>
+            <div class="mlt-info">
+              <div class="mlt-meta">${esc(typeLabel)}${year ? ` · ${year}` : ''}</div>
+              <div class="mlt-title">${esc(it.title)}</div>
+            </div>
           </div>
         </a>`;
       }).join('');
+      // keep the last row complete when the viewport/column count changes
+      let rzT = null;
+      if (!grid._mltRz) {
+        grid._mltRz = true;
+        window.addEventListener('resize', () => {
+          clearTimeout(rzT);
+          rzT = setTimeout(() => {
+            const next = trimFull();
+            if (next.length !== shown.length) {
+              shown = next;
+              grid.innerHTML = shown.map(it => {
+                const seg = it.type === 'movie' ? 'movie' : 'tv';
+                const year = (it.date || '').slice(0, 4);
+                const typeLabel = it.type === 'movie' ? 'Movie' : 'TV-Series';
+                const hasPoster = !!it.poster;
+                return `<a class="mlt-card" href="/info/${seg}/tmdb-${seg}-${it.id}/${slugify(it.title)}">
+                  <div class="mlt-poster${hasPoster ? '' : ' no-image'}" style="${hasPoster ? `background-image:url('${it.poster}');` : ''}">
+                    <span class="quality-badge">HD</span>
+                    ${it.score ? `<span class="score-badge"><i class="fa-solid fa-star"></i>${it.score}</span>` : ''}
+                    <div class="play-overlay"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="white"/></svg></div>
+                    <div class="mlt-info">
+                      <div class="mlt-meta">${esc(typeLabel)}${year ? ` · ${year}` : ''}</div>
+                      <div class="mlt-title">${esc(it.title)}</div>
+                    </div>
+                  </div>
+                </a>`;
+              }).join('');
+            }
+          }, 250);
+        });
+      }
     }
 
     /* ═══════════════════════════════════════════════════════════════════
@@ -3957,25 +4266,33 @@ img { -webkit-user-drag: none; }
       const avatar = c.avatar_url
         ? `<img class="cc-avatar" src="${esc(c.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cc-avatarph&quot;><i class=&quot;fa-regular fa-user&quot;></i></div>'">`
         : `<div class="cc-avatarph"><i class="fa-regular fa-user"></i></div>`;
+      // t290: Edit + Delete are only rendered for the signed-in author —
+      // the worker re-checks ownership server-side for every call.
+      const isMine = !!(S.currentUser && c.user_id && c.user_id === S.currentUser.id);
+      const editedTag = c.updated_at && c.edited ? '<span class="cc-date">(edited)</span>' : '';
       card.innerHTML = `
         ${avatar}
         <div class="cc-main">
           <div class="cc-head">
             <span class="cc-user">${esc(c.username || 'user')}</span>
             <span class="cc-date" title="${when.toISOString()}">${ago} · ${dateTxt}</span>
+            ${editedTag}
             ${epTag}
           </div>
           <div class="cc-body">${fmtComment(c.content)}${c.has_spoiler && !/\|\|/.test(c.content || '') && !/\[spoiler\]/i.test(c.content || '') ? spoilerHtml('[Spoiler hidden]') : ''}</div>
           <div class="cc-actions">
-            <button class="cc-act like-btn" type="button"><i class="fa-light fa-thumbs-up"></i><span class="cnt">${c.likes || 0}</span></button>
-            <button class="cc-act dislike-btn" type="button"><i class="fa-light fa-thumbs-down"></i><span class="cnt">${c.dislikes || 0}</span></button>
-            <button class="cc-act reply-btn" type="button"><i class="fa-light fa-reply"></i>Reply</button>
+            <button class="cc-act like-btn" type="button"><i class="fa-regular fa-thumbs-up"></i><span class="cnt">${c.likes || 0}</span></button>
+            <button class="cc-act dislike-btn" type="button"><i class="fa-regular fa-thumbs-down"></i><span class="cnt">${c.dislikes || 0}</span></button>
+            <button class="cc-act reply-btn" type="button"><i class="fa-solid fa-reply"></i>Reply</button>
             <div class="cc-more-wrap">
-              <button class="cc-act more-btn" type="button"><i class="fa-light fa-ellipsis"></i>More</button>
+              <button class="cc-act more-btn" type="button"><i class="fa-solid fa-ellipsis"></i>More</button>
               <div class="cc-menu">
                 <div class="cc-menu-item" data-kind="spam"><i class="fa-regular fa-flag"></i>Report Spam</div>
                 <div class="cc-menu-item" data-kind="spoil"><i class="fa-regular fa-eye-slash"></i>Report Spoil</div>
                 <div class="cc-menu-item" data-kind="abuse"><i class="fa-solid fa-shield-halved"></i>Abuse or Harassments</div>
+                ${isMine ? `<div class="cc-menu-sep"></div>
+                <div class="cc-menu-item" data-kind="edit"><i class="fa-solid fa-pen"></i>Edit Comment</div>
+                <div class="cc-menu-item danger" data-kind="delete"><i class="fa-solid fa-trash"></i>Delete Comment</div>` : ''}
               </div>
             </div>
           </div>
@@ -4006,6 +4323,73 @@ img { -webkit-user-drag: none; }
       const w = Math.floor(d / 7);
       if (w < 5) return `${w}w ago`;
       return `${Math.floor(d / 30)}mo ago`;
+    }
+
+    /* t290: edit + delete own comments (worker re-verifies ownership) */
+    function startEditComment(card, c) {
+      const body = card.querySelector('.cc-body');
+      if (!body || card.querySelector('.cedit-box')) return;
+      const raw = String(c.content || '');
+      const box = document.createElement('div');
+      box.className = 'cedit-box';
+      box.innerHTML = `<textarea maxlength="2000"></textarea>
+        <div class="cedit-btns">
+          <button class="ce-cancel" type="button">Cancel</button>
+          <button class="ce-save" type="button">Save</button>
+        </div>`;
+      const ta = box.querySelector('textarea');
+      // strip the spoiler markers for editing convenience (re-added on save)
+      ta.value = raw.replace(/\|\|([\s\S]+?)\|\|/g, '$1').replace(/\[spoiler\]([\s\S]+?)\[\/spoiler\]/gi, '$1');
+      body.style.display = 'none';
+      body.after(box);
+      ta.focus();
+      box.querySelector('.ce-cancel').addEventListener('click', () => { box.remove(); body.style.display = ''; });
+      box.querySelector('.ce-save').addEventListener('click', async () => {
+        const text = ta.value.trim();
+        if (!text) { toast('Write something first', 'info'); return; }
+        const spoiler = c.has_spoiler;
+        const payload = spoiler ? `||${text}||` : text;
+        const btn = box.querySelector('.ce-save');
+        btn.disabled = true;
+        try {
+          const j = await watchApi('/comments', {
+            method: 'PATCH',
+            body: JSON.stringify({ comment_id: c.id, content: payload }),
+          }).then(r => r.json());
+          if (j && j.ok) {
+            c.content = payload;
+            c.edited = true;
+            body.innerHTML = fmtComment(payload) + '<span class="cc-date">(edited)</span>';
+            box.remove();
+            body.style.display = '';
+            wireSpoilerPills(card);
+            card.querySelectorAll('.spoiler-pill').forEach(specksMount);
+            toast('Comment updated', 'success');
+          } else {
+            toast(j.error || 'Could not update the comment', 'error');
+          }
+        } catch {
+          toast('Could not update the comment — check your connection', 'error');
+        } finally { btn.disabled = false; }
+      });
+    }
+    async function deleteComment(card, c) {
+      if (!confirm('Delete this comment? This cannot be undone.')) return;
+      try {
+        const j = await watchApi('/comments?id=' + encodeURIComponent(c.id), { method: 'DELETE' }).then(r => r.json());
+        if (j && j.ok) {
+          card.style.transition = 'opacity .3s';
+          card.style.opacity = '0';
+          setTimeout(() => card.remove(), 320);
+          S.comments.total = Math.max(0, S.comments.total - 1);
+          $('commentCount').textContent = S.comments.total;
+          toast('Comment deleted', 'success');
+        } else {
+          toast(j.error || 'Could not delete the comment', 'error');
+        }
+      } catch {
+        toast('Could not delete the comment — check your connection', 'error');
+      }
     }
 
     function wireCommentCard(card, c, isReply) {
@@ -4055,12 +4439,25 @@ img { -webkit-user-drag: none; }
         mi.addEventListener('click', async () => {
           menu.classList.remove('show');
           const kind = mi.dataset.kind;
+          if (kind === 'edit') { startEditComment(card, c); return; }
+          if (kind === 'delete') { deleteComment(card, c); return; }
           if (!S.currentUser) {
             toast('Sign in to report comments', 'info');
             if (typeof window.openLoginModal === 'function') window.openLoginModal();
             return;
           }
           await reportComment(c, kind);
+        });
+      });
+
+      // t290: broken GIF placeholders (image failed to load)
+      card.querySelectorAll('img.cc-gif').forEach(img => {
+        img.addEventListener('error', () => { img.dataset.failed = '1'; img.alt = 'GIF unavailable'; });
+        if (!img.dataset.failed && img.complete && img.naturalWidth === 0) img.dataset.failed = '1';
+        img.addEventListener('click', () => {
+          if (img.dataset.failed) return;
+          $('gifLightboxImg').src = img.src;
+          $('gifLightbox').classList.add('show');
         });
       });
 
@@ -4233,30 +4630,165 @@ img { -webkit-user-drag: none; }
           btn.disabled = false;
         }
       });
-      $('cLoginOpen').addEventListener('click', () => {
-        if (typeof window.openLoginModal === 'function') window.openLoginModal();
-      });
-      // GIF popover
+      // sign-in prompt (bound here once; updateEditorIdentity re-binds on state change)
+      const wireLoginOpen = () => {
+        const open = $('cLoginOpen');
+        if (open && !open._wired) { open._wired = true; open.addEventListener('click', () => {
+          if (typeof window.openLoginModal === 'function') window.openLoginModal();
+        }); }
+      };
+      wireLoginOpen();
+      // t290: GIF popover + emoji picker (anikoto-style, bottom-right corner)
       const gifPop = $('gifPop');
       $('gifBtn').addEventListener('click', e => {
         e.stopPropagation();
+        $('emojiPop').classList.remove('show');
         gifPop.classList.toggle('show');
-        if (gifPop.classList.contains('show') && !$('gifGrid').children.length) loadTrendingGifs();
+        if (gifPop.classList.contains('show') && !$('gifGrid').children.length) loadGifFeed('trending');
       });
       document.addEventListener('click', e => {
         if (!e.target.closest('.gif-pop') && !e.target.closest('#gifBtn')) gifPop.classList.remove('show');
+        if (!e.target.closest('.emoji-pop') && !e.target.closest('#emojiBtn')) $('emojiPop').classList.remove('show');
       });
       $('gifUrlInput').addEventListener('keydown', e => {
-        if (e.key === 'Enter') {
-          const url = $('gifUrlInput').value.trim();
-          if (!/^https?:\/\//i.test(url)) { toast('Paste a full GIF URL (https://…)', 'info'); return; }
-          insertGif(url);
+        if (e.key !== 'Enter') return;
+        const val = $('gifUrlInput').value.trim();
+        if (!val) return;
+        if (/^https?:\/\//i.test(val)) {
+          insertGif(val);
           $('gifUrlInput').value = '';
           gifPop.classList.remove('show');
+        } else {
+          gifSearchNow(val); // typed words → search
         }
+      });
+      // debounced live search while typing (client-side rate safety)
+      let gifDeb;
+      $('gifUrlInput').addEventListener('input', e => {
+        clearTimeout(gifDeb);
+        const q = e.target.value.trim();
+        if (!q || /^https?:\/\//i.test(q)) return;
+        gifDeb = setTimeout(() => gifSearchNow(q), 450);
+      });
+      // emoji picker — emoji-picker-element (same web component anikoto uses;
+      // a local emoji database, so no external API can be hammered)
+      const emojiPop = $('emojiPop');
+      $('emojiBtn').addEventListener('click', async e => {
+        e.stopPropagation();
+        gifPop.classList.remove('show');
+        emojiPop.classList.toggle('show');
+        if (emojiPop.classList.contains('show')) await ensureEmojiPicker();
       });
     }
 
+    /* t290: emoji picker — lazy-loads emoji-picker-element from jsdelivr and
+       inserts the chosen emoji at the textarea caret */
+    let _emojiPickerReady = null;
+    async function ensureEmojiPicker() {
+      const pop = $('emojiPop');
+      if (!pop.querySelector('emoji-picker')) {
+        pop.innerHTML = '<emoji-picker locale="en"></emoji-picker>';
+      }
+      if (!_emojiPickerReady) {
+        _emojiPickerReady = new Promise((resolve) => {
+          if (customElements.get('emoji-picker')) return resolve();
+          const s = document.createElement('script');
+          s.type = 'module';
+          s.src = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/index.js';
+          s.onload = () => customElements.whenDefined('emoji-picker').then(resolve);
+          s.onerror = resolve; // even on failure, pop stays open with nothing
+          document.head.appendChild(s);
+        });
+      }
+      await _emojiPickerReady;
+      const picker = pop.querySelector('emoji-picker');
+      if (picker && !picker._wired) {
+        picker._wired = true;
+        picker.addEventListener('emoji-click', ev => {
+          const unicode = ev.detail && ev.detail.unicode;
+          if (!unicode) return;
+          const ta = $('commentInput');
+          const st = ta.selectionStart || ta.value.length;
+          ta.value = ta.value.slice(0, st) + unicode + ta.value.slice(ta.selectionEnd || st);
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = st + unicode.length;
+          ta.dispatchEvent(new Event('input'));
+        });
+      }
+    }
+
+    /* t290: GIF search through the ruri-watch worker proxy — the API key
+       never touches the browser, and BOTH the worker (per user/IP) and this
+       client enforce rate limits so the upstream GIF source cannot be
+       hammered. Results cached per query in sessionStorage. */
+    let _gifLastReq = 0;
+    const GIF_MIN_GAP_MS = 1200;      // ≥1.2s between client searches
+    const _gifCache = new Map();      // query → items (session-scoped)
+    function gifCacheGet(q) {
+      try {
+        const k = 'watch:gif:' + q.toLowerCase();
+        const box = JSON.parse(sessionStorage.getItem(k) || 'null');
+        if (box && Date.now() - box.at < 10 * 60 * 1000) return box.items;
+      } catch {}
+      return null;
+    }
+    function gifCachePut(q, items) {
+      try {
+        const k = 'watch:gif:' + q.toLowerCase();
+        sessionStorage.setItem(k, JSON.stringify({ at: Date.now(), items }));
+        // keep the cache small (≤ 30 queries)
+        const keys = Object.keys(sessionStorage).filter(k => k.startsWith('watch:gif:'));
+        if (keys.length > 30) sessionStorage.removeItem(keys[0]);
+      } catch {}
+    }
+    function renderGifItems(items) {
+      const grid = $('gifGrid');
+      grid.innerHTML = '';
+      items.forEach(g => {
+        const img = document.createElement('img');
+        img.src = g.preview || g.url;
+        img.alt = 'GIF';
+        img.loading = 'lazy';
+        img.addEventListener('click', () => { insertGif(g.url); $('gifPop').classList.remove('show'); });
+        grid.appendChild(img);
+      });
+    }
+    async function gifSearchNow(q) {
+      const grid = $('gifGrid');
+      const cached = gifCacheGet(q);
+      if (cached) { renderGifItems(cached); return; }
+      // client rate limit: minimum gap between real requests
+      const wait = GIF_MIN_GAP_MS - (Date.now() - _gifLastReq);
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      _gifLastReq = Date.now();
+      grid.innerHTML = '<div class="ep-empty" style="padding:10px;">Searching…</div>';
+      try {
+        const r = await watchApi(`/gif-search?q=${encodeURIComponent(q)}&limit=12`, { signal: AbortSignal.timeout(9000) });
+        const j = await r.json();
+        if (!j || !j.ok) throw new Error(j && j.error || 'unavailable');
+        const items = (j.items || []).map(g => ({ url: g.url, preview: g.preview || g.url }));
+        if (!items.length) {
+          grid.innerHTML = '<div class="ep-empty" style="padding:10px;">No GIFs found — try another word, or paste a GIF URL above.</div>';
+          return;
+        }
+        gifCachePut(q, items);
+        renderGifItems(items);
+      } catch (e) {
+        grid.innerHTML = '<div class="ep-empty" style="padding:10px;">GIF search is rate-limited or unavailable — pasting any GIF URL still works.</div>';
+      }
+    }
+    function loadGifFeed(kind) {
+      const grid = $('gifGrid');
+      if (kind === 'trending') {
+        const cached = gifCacheGet('trending');
+        if (cached) { renderGifItems(cached); return; }
+        grid.innerHTML = '<div class="ep-empty" style="padding:10px;">Loading…</div>';
+        gifSearchNow('trending');
+      }
+    }
+
+    // GIFs ride inside the comment text as plain [gif]url[/gif] tokens —
+    // stored and returned as plain text (never a binary), per owner spec.
     function insertGif(url) {
       const ta = $('commentInput');
       ta.value += (ta.value ? '\n' : '') + `[gif]${url}[/gif]`;
@@ -4264,29 +4796,19 @@ img { -webkit-user-drag: none; }
       toast('GIF attached', 'success');
     }
 
-    async function loadTrendingGifs() {
-      const grid = $('gifGrid');
-      grid.innerHTML = '<div class="ep-empty" style="padding:10px;">Loading…</div>';
-      // GIPHY public beta key — graceful degrade to paste-URL mode
-      try {
-        const r = await fetch('https://api.giphy.com/v1/gifs/trending?api_key=dc6zaTOxFJmzC&limit=9&rating=pg', { signal: AbortSignal.timeout(6000) });
-        if (!r.ok) throw new Error('giphy unavailable');
-        const j = await r.json();
-        grid.innerHTML = '';
-        (j.data || []).forEach(g => {
-          const img = document.createElement('img');
-          img.src = g.images.fixed_height_small.url;
-          img.alt = 'GIF';
-          img.loading = 'lazy';
-          img.addEventListener('click', () => { insertGif(g.images.original.url); $('gifPop').classList.remove('show'); });
-          grid.appendChild(img);
-        });
-        if (!grid.children.length) throw new Error('empty');
-      } catch (e) {
-        grid.innerHTML = '';
-        $('gifUrlInput').focus();
-        // paste-URL mode keeps working (links are stored as plain text per spec)
-      }
+    // t290: click a posted GIF → full-size lightbox (click anywhere to close)
+    function wireGifLightbox() {
+      const lb = $('gifLightbox');
+      lb.addEventListener('click', () => {
+        lb.classList.remove('show');
+        $('gifLightboxImg').src = '';
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && lb.classList.contains('show')) {
+          lb.classList.remove('show');
+          $('gifLightboxImg').src = '';
+        }
+      });
     }
 
     function seekPlayer(sec) {
@@ -4314,7 +4836,10 @@ img { -webkit-user-drag: none; }
       }, CONFIG.GATE_WATCHDOG_MS);
     }
 
-    /* ── comment rules ──────────────────────────────────────────────────── */
+    /* ── comment rules ────────────────────────────────────────────────────
+       t290: accepted ONCE — the flag is stored BOTH in localStorage (guests)
+       and in the account's Supabase user_settings row (signed-in users), so
+       nobody is asked again on every new movie/show page. */
     const RULES = [
       ['Be respectful', 'No harassment, hate speech, personal attacks or targeting of other members. Disagree with the opinion, not the person.'],
       ['No spam or self-promotion', 'Advertising, referral links, selling, begging and repeated self-promotion are not allowed.'],
@@ -4326,7 +4851,21 @@ img { -webkit-user-drag: none; }
       ['Report, do not fight', 'Use the report button on rule-breaking comments instead of replying — moderators get every report instantly.'],
     ];
     function rulesAccepted() {
-      try { return localStorage.getItem(CONFIG.LS.rulesOk) === '1'; } catch { return false; }
+      try { if (localStorage.getItem(CONFIG.LS.rulesOk) === '1') return true; } catch {}
+      return !!(S.settings && S.settings.rules_ok);
+    }
+    async function saveRulesAccepted() {
+      try { localStorage.setItem(CONFIG.LS.rulesOk, '1'); } catch {}
+      S.settings.rules_ok = true;
+      if (S.currentUser && window.supabaseClient) {
+        try {
+          await window.supabaseClient.from('user_settings').upsert({
+            user_id: S.currentUser.id,
+            settings: S.settings,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'user_id' });
+        } catch {}
+      }
     }
     function openRulesModal() {
       $('rulesList').innerHTML = RULES.map(([b, t]) => `<li><b>${b}.</b> ${t}</li>`).join('');
@@ -4340,11 +4879,11 @@ img { -webkit-user-drag: none; }
       $('rulesAccept').addEventListener('click', () => {
         $('rulesAccept').classList.toggle('on');
       });
-      $('rulesDone').addEventListener('click', () => {
+      $('rulesDone').addEventListener('click', async () => {
         if ($('rulesAccept').classList.contains('on')) {
-          try { localStorage.setItem(CONFIG.LS.rulesOk, '1'); } catch {}
+          await saveRulesAccepted();
           $('rulesOverlay').classList.remove('show');
-          toast('Comment rules accepted', 'success');
+          toast('Comment rules accepted — you only need to do this once', 'success');
         } else {
           toast('Please accept the rules to continue', 'info');
         }
@@ -4570,26 +5109,30 @@ img { -webkit-user-drag: none; }
       if (S.currentUser) {
         const u = S.currentUser;
         const name = u.user_metadata?.username || u.email?.split('@')[0] || 'user';
+        // t290: signed-in line replaces the sign-in prompt entirely
         line.innerHTML = `Comment as <b>${esc(name)}</b>`;
+        line.classList.add('signed-in');
         const av = u.user_metadata?.avatar_url;
         if (av) {
           avatar.outerHTML = `<img class="ceditor-avatar" id="ceAvatar" src="${esc(av)}" alt="" onerror="this.outerHTML='<div class=&quot;ceditor-avatarph&quot; id=&quot;ceAvatar&quot;><i class=&quot;fa-regular fa-user&quot;></i></div>'">`;
         } else {
           avatar.outerHTML = `<div class="ceditor-avatarph" id="ceAvatar"><i class="fa-regular fa-user"></i></div>`;
         }
-        $('cLoginHint').style.display = 'none';
         $('commentSubmit').disabled = false;
       } else {
-        line.innerHTML = 'Comment as <b>guest</b>';
+        // t290: unauthenticated users see the sign-in prompt as the ONLY
+        // place (the old duplicate hint below the box was removed)
+        line.innerHTML = 'You need to be signed in to comment. <button id="cLoginOpen" type="button">Sign in</button> to join the discussion.';
+        line.classList.remove('signed-in');
         const el = $('ceAvatar');
         if (el && !el.classList.contains('ceditor-avatarph')) {
           el.outerHTML = `<div class="ceditor-avatarph" id="ceAvatar"><i class="fa-regular fa-user"></i></div>`;
         }
-        $('cLoginHint').style.display = 'block';
         $('commentSubmit').disabled = false;
-      }
-      if (!rulesAccepted()) {
-        // gentle nudge appears on first comment attempt instead
+        const open = $('cLoginOpen');
+        if (open) open.addEventListener('click', () => {
+          if (typeof window.openLoginModal === 'function') window.openLoginModal();
+        });
       }
     }
 
@@ -4614,6 +5157,9 @@ img { -webkit-user-drag: none; }
             loadProgressRow(),
             loadRating(),
           ]);
+          // t290: rebuild the comment list so Edit/Delete appear on own
+          // comments when sign-in lands after the first render
+          reloadComments();
           if (S.type) { flushProgress(true); }
         }
       });
@@ -4636,6 +5182,11 @@ img { -webkit-user-drag: none; }
         saveProgressLocal(false);
         flushProgress(true);
       });
+      // stop the rating poll when the tab is hidden (free-plan hygiene)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') startRatingPoll();
+        else stopRatingPoll();
+      });
     }
 
     async function boot() {
@@ -4653,6 +5204,7 @@ img { -webkit-user-drag: none; }
       wireRules();
       wireReportModal();
       wirePageVisibility();
+      wireGifLightbox();
       buildGateButtons();
       buildBatchSelect();
       await initAuth();

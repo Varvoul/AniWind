@@ -4381,8 +4381,11 @@ img { max-width: 100%; height: auto; display: block; }
       function swrPut(d) {
         try {
           const json = JSON.stringify({ at: Date.now(), data: d });
-          if (json.length > 1800000) return;             // mirrors the server payload cap
-          localStorage.setItem(swrKey(), json);
+          // t290: 600KB cap (was 1.8MB) — these copies share the origin quota
+          // with the auth token; oversized payloads could fill it and silently
+          // break session persistence (safeLocalStorageSet evicts caches on quota)
+          if (json.length > 600000) return;
+          (window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); return true; }))(swrKey(), json);
         } catch (e) { /* quota exceeded — browser copy is best-effort */ }
       }
 

@@ -19,6 +19,49 @@
   let SUPABASE_ANON_KEY = '';
   let supabase          = null;
 
+  /* ── t290: quota-safe localStorage for AUTH + site caches ─────────────
+     The site caches large payloads (per-title SWR copies up to 1.8 MB,
+     episode/season/MLT pools). On a full origin quota, localStorage.setItem
+     throws — and when that happens inside supabase-js the session is never
+     saved, so the user is silently signed out on the next page load (and
+     the comment-rules flag never sticks either). This adapter guarantees
+     auth persistence: on a quota error it evicts ONLY re-fetchable caches
+     (never auth tokens, watch progress, user settings or bookmark sync
+     keys) and retries the write. Exposed as window.safeLocalStorageSet
+     for the page-level caches too. */
+  const PROTECTED_KEY_RE = /^(sb-|aniumi_last_activity$|watch:rulesok|watch:settings|wp:|wp_sync_|bk_sync_|ws_sync_|aniumi_pending_geo)/;
+  function evictCachesForQuota() {
+    // re-fetchable site caches first (oldest timestamp wins when present)
+    const evictable = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || PROTECTED_KEY_RE.test(k)) continue;
+        if (/^(watch:eps:|watch:seasons:|watch:mlt:|watch:rank:|watch:gif:|info:full_data:swr:|info:full_data:|tmdb_|supabase-search-cache|home:)/.test(k)) {
+          let at = 0;
+          try { at = (JSON.parse(localStorage.getItem(k) || '{}').at) || 0; } catch {}
+          evictable.push({ k, at });
+        }
+      }
+      evictable.sort((a, b) => a.at - b.at);
+      let freed = 0;
+      for (const { k } of evictable) {
+        try { freed += (localStorage.getItem(k) || '').length; localStorage.removeItem(k); } catch {}
+        if (freed > 400000) break; // free in 400KB chunks — retry between batches
+      }
+      return freed > 0;
+    } catch { return false; }
+  }
+  window.safeLocalStorageSet = function safeLocalStorageSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch {}
+    // quota exceeded → evict re-fetchable caches and retry (twice)
+    for (let i = 0; i < 2; i++) {
+      if (!evictCachesForQuota()) return false;
+      try { localStorage.setItem(key, value); return true; } catch {}
+    }
+    return false;
+  };
+
   async function loadSupabaseClient() {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
@@ -29,7 +72,17 @@
         SUPABASE_URL      = cfg.url;
         SUPABASE_ANON_KEY = cfg.anonKey;
         if (cfg.hcaptchaSitekey) hcaptchaSitekey = cfg.hcaptchaSitekey; // t270
-        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // t290: auth storage adapter — the session survives even when the
+        // origin's localStorage is nearly full (evict caches, then save)
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            storage: {
+              getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+              setItem: (k, v) => { window.safeLocalStorageSet(k, v); },
+              removeItem: (k) => { try { localStorage.removeItem(k); } catch {} },
+            },
+          },
+        });
         window.supabaseClient = supabase; // t269: publish the real client
         return true;
       } catch (err) {
@@ -1150,6 +1203,16 @@
       /* Compact hCaptcha on mobile — minimum viable size. */
       .cf-wrap{min-height:0;margin:2px 0 3px;}
       .cf-wrap iframe{transform:scale(.72);}
+      /* t290: hCaptcha CHALLENGE popup — never cut off on any device.
+         The challenge iframe is body-appended; clamp it to the viewport
+         on small screens so no side can fall outside the display. */
+      @media (max-width: 520px) {
+        iframe[src*="frame=challenge"] {
+          max-width: calc(100vw - 16px) !important;
+          max-height: calc(100vh - 16px) !important;
+        }
+        .cf-wrap iframe { transform: scale(.8); }
+      }
 
       /* Password strength bar — tighter. */
       .pwd-bar{height:2px;margin-top:3px;}

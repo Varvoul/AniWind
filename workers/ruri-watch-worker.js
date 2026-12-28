@@ -346,6 +346,27 @@ export class WatchStore {
         });
       }
 
+      // ── edit own comment (owner-only; author check enforced) ────────────
+      case 'commentEdit': {
+        const { comment_id, content, user } = body || {};
+        if (!comment_id || !user || !user.id) {
+          return Response.json({ ok: false, error: 'comment and auth required' }, { status: 400 });
+        }
+        const text = String(content || '').trim();
+        if (!text) return Response.json({ ok: false, error: 'empty comment' }, { status: 400 });
+        if (text.length > 2000) {
+          return Response.json({ ok: false, error: 'comment too long (max 2000)' }, { status: 400 });
+        }
+        const rows = [...this.sql.exec(`select user_id, has_spoiler from comments where id = ?1 and is_deleted = 0`, comment_id)];
+        if (!rows.length) return Response.json({ ok: false, error: 'comment not found' }, { status: 404 });
+        const c = Object.fromEntries(Object.entries(rows[0]));
+        if (c.user_id !== user.id) {
+          return Response.json({ ok: false, error: 'only the author can edit this comment' }, { status: 403 });
+        }
+        this.sql.exec(`update comments set content = ?1, updated_at = ?2 where id = ?3`, text, Date.now(), comment_id);
+        return Response.json({ ok: true, content: text, updated_at: Date.now() });
+      }
+
       // ── delete own comment (owner-only; soft delete + counter fix) ─────
       case 'commentDelete': {
         const { comment_id, user } = body || {};
@@ -415,6 +436,22 @@ export class WatchStore {
           id, JSON.stringify({ email, issues, details: String(details || '').slice(0, 1000), meta, user: user ? user.username : null, at: now }), now
         );
         return Response.json({ ok: true, id });
+      }
+
+      // ── gif search (rate-limited proxy — key stays server-side) ────────
+      case 'gifSearch': {
+        // handled in the main worker (needs upstream fetch); passthrough
+        return Response.json({ ok: false, error: 'handled upstream' }, { status: 500 });
+      }
+
+      // ── rate-limit check (used by the gif-search proxy) ──────────────
+      case 'rlCheck': {
+        const key = q.get('key') || '';
+        const limit = parseInt(q.get('limit') || '30', 10) || 30;
+        const windowMs = parseInt(q.get('window') || '600000', 10) || 600000;
+        if (!key) return Response.json({ ok: false, error: 'key required' }, { status: 400 });
+        const allowed = this._rlCheck(key, limit, windowMs);
+        return Response.json({ ok: allowed });
       }
 
       default:
@@ -506,6 +543,51 @@ function cacheGet(k) {
 function cacheSet(k, v, ttlMs) {
   if (memCache.size > 400) memCache.clear();
   memCache.set(k, { v, exp: Date.now() + ttlMs });
+}
+
+// ── GIF search proxy (t290) ────────────────────────────────────────────────
+// The GIF API key lives ONLY in worker env (GIF_API_KEY / GIF_PROVIDER).
+// Supported providers: giphy (api.giphy.com), tenor (tenor.googleapis.com).
+// Server-side rate limit: 30 searches / 10 min per user (JWT) or per IP
+// bucket for guests — in addition to the client-side throttle. Responses
+// carry ONLY public gif URLs (never the key).
+function clientKey(request, user) {
+  if (user && user.id) return 'gif:u:' + user.id;
+  const ip = (request.headers.get('CF-Connecting-IP') || 'anon').split('.').slice(0, 2).join('.');
+  return 'gif:i:' + ip;
+}
+async function gifSearch(env, q, limit) {
+  const provider = (env.GIF_PROVIDER || 'giphy').toLowerCase();
+  const key = (env.GIF_API_KEY || '').trim();
+  if (!key) return { ok: false, error: 'gif source not configured' };
+  try {
+    if (provider === 'tenor') {
+      const u = `https://tenor.googleapis.com/v2/search?q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}&limit=${limit}&media_filter=gif,tinygif&client_key=ruristream_watch`;
+      const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return { ok: false, error: 'gif upstream ' + r.status };
+      const j = await r.json();
+      const items = (j.results || []).map(g => {
+        const full = (g.media_formats || {}).gif || (g.media_formats || {}).tinygif || {};
+        const tiny = (g.media_formats || {}).tinygif || full;
+        return { url: full.url, preview: tiny.url };
+      }).filter(g => g.url);
+      return { ok: true, items };
+    }
+    // default: giphy
+    const endpoint = /^trending$/i.test(q)
+      ? `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(key)}&limit=${limit}&rating=pg`
+      : `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=${limit}&rating=pg`;
+    const r = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return { ok: false, error: 'gif upstream ' + r.status };
+    const j = await r.json();
+    const items = (j.data || []).map(g => ({
+      url: (g.images || {}).original && g.images.original.url,
+      preview: (g.images || {}).fixed_height_small && g.images.fixed_height_small.url,
+    })).filter(g => g.url);
+    return { ok: true, items };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message || e) };
+  }
 }
 
 // ── Discord post (Navi bot token, admins-only channel) ──────────────────────
@@ -621,6 +703,32 @@ export default {
       return Response.json(j, { headers: { ...cors, 'Cache-Control': 'no-store' } });
     }
 
+    // ── gif search (rate-limited proxy; key never leaves the worker) ────
+    if (inner.pathname === '/gif-search' && request.method === 'GET') {
+      const q = (inner.searchParams.get('q') || 'trending').trim().slice(0, 60);
+      const limit = Math.min(parseInt(inner.searchParams.get('limit') || '12', 10) || 12, 20);
+      const user = await currentUser();
+      const rlKey = clientKey(request, user);
+      // 30 searches / 10 min per user or IP bucket
+      const allowed = await new Promise((resolve) => {
+        const ns = env.WATCHSTORE;
+        const stub = ns.get(ns.idFromName('global'));
+        stub.fetch(new Request('https://do/?action=rlCheck&key=' + encodeURIComponent(rlKey) + '&limit=30&window=' + (10 * 60_000), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+        }))
+          .then(r => r.json()).then(j => resolve(!!j.ok)).catch(() => resolve(true));
+      });
+      if (!allowed) {
+        return Response.json({ ok: false, error: 'gif search rate limit reached — try again in a few minutes' }, { status: 429, headers: cors });
+      }
+      const ck = `gif:${q.toLowerCase()}:${limit}`;
+      const hit = cacheGet(ck);
+      if (hit) return Response.json(hit, { headers: cors });
+      const res = await gifSearch(env, q, limit);
+      if (res.ok && res.items && res.items.length) cacheSet(ck, res, 10 * 60_000);
+      return Response.json(res, { headers: cors });
+    }
+
     if (inner.pathname === '/replies' && request.method === 'GET') {
       const ns = env.WATCHSTORE;
       const stub = ns.get(ns.idFromName('global'));
@@ -630,8 +738,8 @@ export default {
       return Response.json(await r.json(), { headers: cors });
     }
 
-    // ── writes ───────────────────────────────────────────────────────────
-    if (request.method === 'POST') {
+    // ── writes (POST = create/react/report, PATCH = edit own comment) ────
+    if (request.method === 'POST' || request.method === 'PATCH') {
       const user = await currentUser();
       const needAuth = inner.pathname !== '/report-issue';
       if (needAuth && !user) {
@@ -652,6 +760,11 @@ export default {
       }
 
       if (inner.pathname === '/comments') {
+        if (request.method === 'PATCH') {
+          const res = await doAction('commentEdit', { comment_id: body.comment_id, content: body.content });
+          if (res.ok) memCache.clear();
+          return Response.json(res, { status: res.ok ? 200 : (res.error && res.error.includes('only the author') ? 403 : 400), headers: cors });
+        }
         const res = await doAction('commentPost', {
           media: body.media, sep: body.sep, parent: body.parent || null,
           content: body.content, spoiler: !!body.spoiler, gif: body.gif || null,
@@ -783,7 +896,9 @@ export default {
         const stub = ns.get(ns.idFromName('global'));
         const r = await stub.fetch(new Request(`https://do/?action=ratingGet&media=${encodeURIComponent(media)}`));
         const j = await r.json();
-        if (j.ok) { cacheSet(ck, { count: j.count, avg10: j.avg10 }, 60_000); payload = { ok: true, count: j.count, avg10: j.avg10 }; }
+        // t290: 8s TTL (was 60s) — the 15s client poll now delivers a
+        // genuinely near-real-time count while still shielding the DO
+        if (j.ok) { cacheSet(ck, { count: j.count, avg10: j.avg10 }, 8_000); payload = { ok: true, count: j.count, avg10: j.avg10 }; }
       }
       return Response.json(payload, { headers: cors });
     }
