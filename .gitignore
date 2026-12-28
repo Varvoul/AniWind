@@ -3,3 +3,11 @@ node_modules/
 .vercel
 .env*
 backup/
+
+# t290b: legacy scratch snapshots — never commit these
+Au
+hea
+home
+lab
+aniumi-index-Auto
+.t195_head
