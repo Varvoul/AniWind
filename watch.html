@@ -2689,7 +2689,7 @@ html, body { overflow-x: clip; }
         b.addEventListener('click', () => {
           const view = b.dataset.view;
           S.viewMode = view;
-          try { localStorage.setItem(CONFIG.LS.viewMode, view); } catch {}
+          try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.viewMode, view); } catch {}
           tg.classList.toggle('grid-mode', view === 'grid');
           tg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
           renderEpisodes();
@@ -2805,7 +2805,7 @@ html, body { overflow-x: clip; }
 
     function markGateDead(key) {
       S.gateDead[key] = Date.now();
-      try { localStorage.setItem(CONFIG.LS.gateDead, JSON.stringify(S.gateDead)); } catch {}
+      try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.gateDead, JSON.stringify(S.gateDead)); } catch {}
       updateGateButtons();
     }
     function gateWasDead(key) {
@@ -2955,9 +2955,9 @@ html, body { overflow-x: clip; }
         completed: completed || !!prev.completed,
         title: S.title, updated_at: new Date().toISOString(),
       };
-      try { localStorage.setItem(progressKey(s, e), JSON.stringify(rec)); } catch {}
+      try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(progressKey(s, e), JSON.stringify(rec)); } catch {}
       // notify other tabs + account page listeners
-      try { localStorage.setItem(`wp_sync_${uidTag()}_${mediaKey()}`, JSON.stringify({ s, e, at: Date.now() })); } catch {}
+      try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(`wp_sync_${uidTag()}_${mediaKey()}`, JSON.stringify({ s, e, at: Date.now() })); } catch {}
     }
 
     let _flushTimer = null;
@@ -3010,7 +3010,7 @@ html, body { overflow-x: clip; }
           .upsert(payload, { onConflict: 'user_id,media_key' });
         if (error) throw error;
         S.progressRow = { watched_episodes: merged };
-        try { localStorage.setItem(`wp_sync_${uidTag()}_${mediaKey()}`, JSON.stringify({ s, e, at: Date.now(), db: 1 })); } catch {}
+        try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(`wp_sync_${uidTag()}_${mediaKey()}`, JSON.stringify({ s, e, at: Date.now(), db: 1 })); } catch {}
       } catch (err) {
         console.warn('[watch] progress flush failed:', err.message || err);
       }
@@ -3108,7 +3108,7 @@ html, body { overflow-x: clip; }
     }
     async function commitSettings() {
       // guests → localStorage only
-      try { localStorage.setItem(CONFIG.LS.settings, JSON.stringify(S.settings)); } catch {}
+      try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.settings, JSON.stringify(S.settings)); } catch {}
       if (!S.currentUser || !window.supabaseClient) return;
       try {
         await window.supabaseClient.from('user_settings').upsert({
@@ -3116,7 +3116,7 @@ html, body { overflow-x: clip; }
           settings: S.settings,
           updated_at: new Date().toISOString(),
         }, { onConflict: 'user_id' });
-        try { localStorage.setItem(`ws_sync_${S.currentUser.id}`, JSON.stringify({ settings: S.settings, at: Date.now() })); } catch {}
+        try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(`ws_sync_${S.currentUser.id}`, JSON.stringify({ settings: S.settings, at: Date.now() })); } catch {}
       } catch (err) {
         console.warn('[watch] settings save failed:', err.message || err);
       }
@@ -3139,7 +3139,7 @@ html, body { overflow-x: clip; }
             .maybeSingle();
           if (!error && data && data.settings) {
             S.settings = { ...S.settings, ...data.settings };
-            try { localStorage.setItem(CONFIG.LS.settings, JSON.stringify(S.settings)); } catch {}
+            try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.settings, JSON.stringify(S.settings)); } catch {}
           }
         } catch {}
       }
@@ -3167,7 +3167,7 @@ html, body { overflow-x: clip; }
         const grid = $('watchGrid');
         const swapped = grid.classList.toggle('swapped');
         $('commentsBand').classList.toggle('swapped-mode', swapped);
-        try { localStorage.setItem(CONFIG.LS.sidebarPos, swapped ? 'swapped' : 'normal'); } catch {}
+        try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.sidebarPos, swapped ? 'swapped' : 'normal'); } catch {}
         this.classList.add('swap-anim');
         setTimeout(() => this.classList.remove('swap-anim'), 480);
       });
@@ -4923,7 +4923,7 @@ html, body { overflow-x: clip; }
       return !!(S.settings && S.settings.rules_ok);
     }
     async function saveRulesAccepted() {
-      try { localStorage.setItem(CONFIG.LS.rulesOk, '1'); } catch {}
+      try { window.safeLocalStorageSet || ((k, v) => { localStorage.setItem(k, v); })(CONFIG.LS.rulesOk, '1'); } catch {}
       S.settings.rules_ok = true;
       if (S.currentUser && window.supabaseClient) {
         try {
@@ -4949,9 +4949,9 @@ html, body { overflow-x: clip; }
       });
       $('rulesDone').addEventListener('click', async () => {
         if ($('rulesAccept').classList.contains('on')) {
-          await saveRulesAccepted();
           $('rulesOverlay').classList.remove('show');
           toast('Comment rules accepted — you only need to do this once', 'success');
+          saveRulesAccepted().catch(() => {});
         } else {
           toast('Please accept the rules to continue', 'info');
         }
