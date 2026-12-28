@@ -1351,11 +1351,12 @@ img { -webkit-user-drag: none; }
   animation: skShimmer 1.3s infinite linear;
 }
 
-/* gif picker popover */
+/* gif picker popover — t290: FIXED positioning (positioned by JS on open).
+   Inside .cbox (overflow:hidden) the absolutely-anchored popover was clipped
+   to invisibility — the "GIF button does nothing" bug. Same technique as
+   anikoto's comment box. */
 .gif-pop {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: 0;
+  position: fixed;
   width: 300px;
   background: var(--bg-popup);
   border: 1px solid var(--border-medium);
@@ -1382,11 +1383,10 @@ img { -webkit-user-drag: none; }
 .gif-grid img { width: 100%; height: 70px; object-fit: cover; border-radius: 6px; cursor: pointer; transition: transform var(--transition-fast); }
 .gif-grid img:hover { transform: scale(1.04); }
 .gif-hint { font-size: 0.64rem; color: var(--text-muted); font-family: var(--font-meta); margin-top: 8px; line-height: 1.45; }
-/* t290: emoji picker (emoji-picker-element web component, anikoto-style) */
+/* t290: emoji picker — fixed positioning like the gif popover (clipped by
+   .cbox's overflow:hidden when absolutely positioned) */
 .emoji-pop {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: 0;
+  position: fixed;
   background: var(--bg-popup);
   border: 1px solid var(--border-medium);
   border-radius: 12px;
@@ -4669,7 +4669,10 @@ html, body { overflow-x: clip; }
         e.stopPropagation();
         $('emojiPop').classList.remove('show');
         gifPop.classList.toggle('show');
-        if (gifPop.classList.contains('show') && !$('gifGrid').children.length) loadGifFeed('trending');
+        if (gifPop.classList.contains('show')) {
+          positionPickerPop(gifPop, $('gifBtn'));
+          if (!$('gifGrid').children.length) loadGifFeed('trending');
+        }
       });
       document.addEventListener('click', e => {
         if (!e.target.closest('.gif-pop') && !e.target.closest('#gifBtn')) gifPop.classList.remove('show');
@@ -4702,8 +4705,27 @@ html, body { overflow-x: clip; }
         e.stopPropagation();
         gifPop.classList.remove('show');
         emojiPop.classList.toggle('show');
-        if (emojiPop.classList.contains('show')) await ensureEmojiPicker();
+        if (emojiPop.classList.contains('show')) {
+          await ensureEmojiPicker();
+          positionPickerPop(emojiPop, $('emojiBtn'));
+        }
       });
+    }
+
+    /* t290: position a picker popover in fixed viewport coords — opens
+       upward when there is room, flips below otherwise, never off-screen */
+    function positionPickerPop(pop, btn) {
+      pop.style.position = 'fixed';
+      const r = btn.getBoundingClientRect();
+      const pw = pop.offsetWidth || 320, ph = pop.offsetHeight || 380;
+      let x = r.right - pw;
+      if (x < 8) x = 8;
+      if (x + pw > window.innerWidth - 8) x = window.innerWidth - pw - 8;
+      let y = r.top - ph - 8;                 // prefer opening upward
+      if (y < 8) y = r.bottom + 8;            // flip below when tight
+      if (y + ph > window.innerHeight - 8) y = Math.max(8, window.innerHeight - ph - 8);
+      pop.style.left = Math.round(x) + 'px';
+      pop.style.top = Math.round(y) + 'px';
     }
 
     /* t290: emoji picker — lazy-loads emoji-picker-element from jsdelivr and
