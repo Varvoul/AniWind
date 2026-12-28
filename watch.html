@@ -1703,6 +1703,25 @@ img { -webkit-user-drag: none; }
    scrolls vertically (clip, unlike hidden, forbids programmatic scrolling) */
 html, body { overflow-x: clip; }
 .watch-page { overflow-x: clip; }
+/* t290b2 (live-verify finding): on narrower desktops (1025-1599px) the
+   widened sidebars squeeze the player bar, so like anikoto they scale down
+   proportionally — the full 360/416px sizes stay for >=1600px screens */
+@media (min-width: 1025px) and (max-width: 1599px) {
+  :root { --ep-width: min(360px, 19.5vw); --detail-width: min(416px, 22.5vw); }
+}
+/* t290b2: the whole control row keeps ONE line on every computer width */
+@media (min-width: 1025px) and (max-width: 1650px) {
+  .pc-row { flex-wrap: nowrap; gap: 8px; }
+  .pc-left, .pc-right { flex-wrap: nowrap; gap: 7px; }
+  .toggle-item { gap: 4px; }
+  .toggle-item .tg-label { font-size: 0.62rem; }
+  .toggle-item .tg-label i { margin-right: 2px !important; }
+  .tg-switch { width: 26px; height: 15px; }
+  .tg-switch::after { width: 10px; height: 10px; }
+  .tg-action { padding: 4px 7px; font-size: 0.66rem; gap: 4px; }
+  .pc-right .btn-report, .pc-right .btn-bookmark { padding: 5px 9px; font-size: 0.66rem; gap: 5px; }
+}
+
 @media (max-width: 1024px) {
   #rankMobileBand { display: block; }
   /* t290: side-bar switching is a desktop-only feature */
