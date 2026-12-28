@@ -2150,7 +2150,7 @@ html, body { overflow-x: clip; }
         rulesOk: 'watch:rulesok:v1',
         seasonCache: 'watch:seasons:v2:',      // + mediaKey  (permanent)
         epsCache: 'watch:eps:v2:',             // + mediaKey:s{n} (permanent)
-        rankCache: 'watch:rank:v3:',           // + type (30-day TTL; t290 criteria)
+        rankCache: 'watch:rank:v4:',           // + type (30-day TTL; t290 criteria)
         mltCache: 'watch:mlt:v3:',             // + mediaKey (permanent; t290 pool format)
         progress: 'wp:',                       // + uid|guest : mediaKey : s{n}e{e}
         lastMedia: 'wp:last:',
@@ -3222,16 +3222,25 @@ html, body { overflow-x: clip; }
       const title = d.title || d.name || S.title;
       const cert = (() => {
         try {
-          if (S.type === 'tv' && Array.isArray(d.content_ratings)) {
+          // t290 fix: TMDB append_to_response returns these as {results:[...]}
+          // objects — the old Array.isArray() checks never matched, so the
+          // certificate silently never rendered on any device.
+          if (S.type === 'tv' && d.content_ratings && Array.isArray(d.content_ratings.results)) {
             const us = d.content_ratings.results.find(r => r.iso_3166_1 === 'US');
             if (us && us.rating) return us.rating;
+            const any = d.content_ratings.results.find(r => r.rating);
+            if (any && any.rating) return any.rating;
           }
-          if (S.type === 'movie' && Array.isArray(d.release_dates)) {
+          if (S.type === 'movie' && d.release_dates && Array.isArray(d.release_dates.results)) {
             for (const rd of d.release_dates.results) {
               if (rd.iso_3166_1 === 'US') {
                 const c = (rd.release_dates || []).find(x => x.certification);
                 if (c) return c.certification;
               }
+            }
+            for (const rd of d.release_dates.results) {
+              const c = (rd.release_dates || []).find(x => x.certification);
+              if (c) return c.certification;
             }
           }
         } catch {}
@@ -3827,23 +3836,39 @@ html, body { overflow-x: clip; }
         }
       } catch {}
       try {
-        const j = await fetchJson(`${CONFIG.TUMI}/${S.type}/popular?language=en-US&page=1`);
         // t290: "truly peak" top ranking — popularity alone let 4.8/6.7-score
-        // shows in. Require a credible TMDB score (≥7.0 with ≥300 votes) and
-        // relax progressively so the list is never empty.
-        const TIERS = [
-          r => (r.vote_average || 0) >= 7.0 && (r.vote_count || 0) >= 300,
-          r => (r.vote_average || 0) >= 6.5 && (r.vote_count || 0) >= 100,
-          r => (r.vote_average || 0) >= 5.5,
-          () => true,
-        ];
-        const base = (j.results || []).filter(r => r.poster_path && (r.title || r.name));
-        let picked = [];
-        for (const tier of TIERS) {
-          picked = base.filter(tier);
-          if (picked.length >= 10) break;
+        // shows in. Build the list from credible scores only:
+        //   tier 1 = ≥7.0 with ≥300 votes (popularity order, pages 1-4)
+        //   fill   = the HIGHEST-scored items of the popular pool (never a
+        //            low-score item just because it is popular)
+        const OK = r => (r.vote_average || 0) >= 7.0 && (r.vote_count || 0) >= 300;
+        const FILL = r => (r.vote_average || 0) >= 6.5 && (r.vote_count || 0) >= 100;
+        let pool = [];
+        for (const page of [1, 2, 3, 4]) {
+          try {
+            const j2 = await fetchJson(`${CONFIG.TUMI}/${S.type}/popular?language=en-US&page=${page}`);
+            (j2.results || []).forEach(r => {
+              if (!r.poster_path || !(r.title || r.name) || pool.some(x => x.id === r.id)) return;
+              pool.push(r);
+            });
+          } catch { break; }
+          const tier1 = pool.filter(OK);
+          if (tier1.length >= 10) break;
         }
-        if (!picked.length) picked = base;
+        let picked = pool.filter(OK)
+          .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+          .slice(0, 10);
+        if (picked.length < 10) {
+          const seen = new Set(picked.map(r => r.id));
+          const fill = pool.filter(r => FILL(r) && !seen.has(r.id))
+            .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+          for (const r of fill) {
+            if (picked.length >= 10) break;
+            picked.push(r);
+            seen.add(r.id);
+          }
+        }
+        if (!picked.length) picked = pool.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 10);
         const items = picked
           .slice(0, 10)
           .map(r => ({
