@@ -441,6 +441,32 @@ img { -webkit-user-drag: none; }
 }
 .player-fallback i { font-size: 2rem; color: var(--btn-primary); }
 
+/* t300: parent-side fullscreen — the shell is the fullscreen element so an
+   episode change (site-driven or inside the gate) never drops fullscreen */
+.player-shell:fullscreen,
+.player-shell:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: 0;
+}
+.player-shell:fullscreen .player-wrap,
+.player-shell:-webkit-full-screen .player-wrap {
+  height: 100%;
+  padding-top: 0;
+}
+/* no element-fullscreen support (iPhone Safari): fixed overlay instead */
+.player-shell.fs-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+}
+.player-shell.fs-fallback .player-wrap { height: 100%; padding-top: 0; }
+
 /* toggle switches row */
 .pc-row {
   display: flex;
@@ -1810,6 +1836,18 @@ html, body { overflow-x: clip; }
   .meta-container { flex-direction: column; }
   .now-meta { flex: none; }
   .gate-arrow { display: none; }
+  /* t300: expand is a desktop-only layout control — hidden on touch devices */
+  #tgExpand { display: none !important; }
+  /* t300: hianime-style full-bleed player on mobile — reaches both edges */
+  .player-shell {
+    margin-left: calc(-1 * var(--content-padding));
+    margin-right: calc(-1 * var(--content-padding));
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  /* t300: Top Ranking serializes BELOW More Like This on mobile */
+  .watch-grid > .rank-side { order: 6; }
   .breadcrumb-strip { flex-wrap: wrap; }
   .comments-inner { flex-direction: column; }
   /* t292: the left-area wrapper dissolves on mobile — the page serializes
@@ -1826,7 +1864,11 @@ html, body { overflow-x: clip; }
 }
 @media (max-width: 560px) {
   :root { --content-padding: 12px; }
-  .pc-left, .pc-right { width: 100%; justify-content: flex-start; }
+  /* t300: playback chips hug left, report/add-to-list hug right, one row */
+  .pc-left { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+  .pc-right { flex: 0 0 auto; justify-content: flex-end; margin-left: auto; }
+  /* t300: fullscreen chip is icon-only on phones (same as report/list) */
+  #tgFullscreen span { display: none; }
   .dc-poster { width: 92px; height: 138px; }
   .mlt-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
   .now-meta { flex: none; }
@@ -1874,10 +1916,6 @@ html, body { overflow-x: clip; }
 }
   </style>
 
-  <script>
-    // Runs before any HTML renders — disables browser scroll-restoration
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  </script>
   <script src="/aniumi-cache.js"></script>
 </head>
 <body data-t289="1">
@@ -1984,6 +2022,8 @@ html, body { overflow-x: clip; }
                  (no toggle switches) — shown for TV, hidden for movies -->
             <button class="tg-action" id="btnPrevEp" type="button"><i class="fa-solid fa-backward-step"></i> Prev</button>
             <button class="tg-action" id="btnNextEp" type="button"><i class="fa-solid fa-forward-step"></i> Next</button>
+            <!-- t300: parent-side fullscreen — episode changes never drop it -->
+            <button class="tg-action" id="tgFullscreen" type="button" aria-pressed="false"><i class="fa-solid fa-expand"></i> <span>Fullscreen</span></button>
           </div>
           <div class="pc-right">
             <button class="btn-report" id="reportBtn" type="button"><i class="fa-regular fa-flag"></i><span> Report</span></button>
@@ -2671,9 +2711,21 @@ html, body { overflow-x: clip; }
       }
       body.innerHTML = page.map(e => epItemHtml(e, isEpisodeWatched(e.ep), false, false)).join('');
       wireEpItems();
-      // keep the playing episode visible
+      // keep the playing episode visible — scroll ONLY the episode list
+      // container (t300: scrollIntoView also scrolled every ancestor and
+      // yanked the whole page down to the episodes panel right after load,
+      // on every device; reload-position restore stays the browser's job)
       const cur = body.querySelector('.ep-item.current');
-      if (cur) cur.scrollIntoView({ block: 'nearest' });
+      if (cur) keepEpisodeVisible(body, cur);
+    }
+
+    /* t300: bring the current episode row into view by scrolling the list
+       container only — the document never moves */
+    function keepEpisodeVisible(container, el) {
+      const cr = container.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      if (er.top >= cr.top && er.bottom <= cr.bottom) return;
+      container.scrollTop += (er.top < cr.top ? er.top - cr.top : er.bottom - cr.bottom);
     }
 
     function epItemHtml(ep, watched, isSearchHit, isMovie) {
@@ -2723,6 +2775,10 @@ html, body { overflow-x: clip; }
       ep = parseInt(ep, 10);
       if (S.type === 'movie') return;
       const s = parseInt(season, 10) || S.season;
+      // t300 anikoto-style: fullscreen lives on the parent wrapper, so an
+      // episode change never drops the player out of fullscreen
+      keepFullscreenAcrossNav();
+      S._lastSiteNavAt = Date.now();
       const url = watchUrl('tv', S.id, S.slug, s, ep);
       const seasonChanged = s !== S.season;
       history.pushState({ watch: 1, s, e: ep }, '', url);
@@ -2978,14 +3034,205 @@ html, body { overflow-x: clip; }
         if (e2.name === 'position') { pos = e2.position; dur = e2.duration; eventKind = 'timeupdate'; }
         else eventKind = e2.name;
       } else if (type === 'MEDIA_DATA') {
+        // t300: snapshots carry the season/episode the PLAYER is actually on
+        // — gates self-advance inside the iframe even with Auto Next OFF, so
+        // this is how the sidebar highlight follows the real episode
+        maybeSyncFromPlayer(extractEpFromPayload(d));
         return; // snapshot payloads carry no single position
       }
       if (eventKind === 'ended') onPlaybackEnded();
+      // discrete events (play/pause/loaded…) may also carry episode identity
+      // — sync on those, never on timeupdate noise
+      if (eventKind && eventKind !== 'timeupdate' && eventKind !== 'ended') {
+        maybeSyncFromPlayer(extractEpFromPayload(d));
+      }
       if (typeof pos === 'number' && pos >= 0) {
         S.currentPos = pos;
         S.currentDur = (typeof dur === 'number' && dur > 0) ? dur : S.currentDur;
         onProgressTick();
       }
+    }
+
+    /* ── t300: player→site episode sync (works with Auto Next ON or OFF) ──
+       The gate players advance INSIDE the iframe even when the site's Auto
+       Next toggle is OFF (owner report: player showed S1·E2 while the
+       sidebar still highlighted E1). MEDIA_DATA snapshots and discrete
+       PLAYER_EVENT payloads carry the episode the player is actually on —
+       mirror it into the site: URL, breadcrumb, sidebar highlight, the
+       "You're watching" line, season cards, comments scope and progress. */
+    function extractEpFromPayload(d) {
+      const out = { season: undefined, episode: undefined };
+      const seen = new Set();
+      const visit = (obj, depth) => {
+        if (!obj || typeof obj !== 'object' || depth > 3 || seen.has(obj)) return;
+        seen.add(obj);
+        for (const k of Object.keys(obj)) {
+          const kl = String(k).toLowerCase();
+          const v = obj[k];
+          const raw = typeof v === 'number' ? v : (typeof v === 'string' ? v.trim() : null);
+          const n = raw !== null ? parseInt(raw, 10) : NaN;
+          const sane = Number.isFinite(n) && n >= 0 && n < 1000 &&
+            (typeof v === 'number' ? Number.isInteger(v) : /^\d{1,3}$/.test(raw));
+          if (sane) {
+            if (out.season === undefined && /^(season|seasonnumber|season_number)$/.test(kl)) out.season = n;
+            else if (out.episode === undefined && /^(episode|episodenumber|episode_number|ep|currentepisode|currentepisodenumber)$/.test(kl)) out.episode = n;
+          } else if (v && typeof v === 'object') {
+            visit(v, depth + 1);
+          }
+        }
+      };
+      visit(d, 0);
+      return (out.season !== undefined || out.episode !== undefined) ? out : null;
+    }
+
+    function maybeSyncFromPlayer(info) {
+      if (!info || !S.type || S.type === 'movie') return;
+      const s = info.season !== undefined ? info.season : S.season;
+      const e = info.episode !== undefined ? info.episode : S.episode;
+      if (e === undefined || e === null) return;
+      if (parseInt(s, 10) === parseInt(S.season, 10) && parseInt(e, 10) === parseInt(S.episode, 10)) return;
+      // never fight a navigation this page made itself
+      if (Date.now() - (S._lastSiteNavAt || 0) < 2500) return;
+      const sig = `${s}:${e}`;
+      if (S._lastSyncSig === sig && Date.now() - (S._lastSyncAt || 0) < 4000) return;
+      S._lastSyncSig = sig;
+      S._lastSyncAt = Date.now();
+      syncEpisodeFromPlayer(s, e);
+    }
+
+    function syncEpisodeFromPlayer(s, e) {
+      s = parseInt(s, 10);
+      e = parseInt(e, 10);
+      if (!Number.isFinite(s) || !Number.isFinite(e) || s < 0 || e < 1) return;
+      const seasonChanged = s !== S.season;
+      try {
+        history.replaceState({ watch: 1, s, e }, '', watchUrl('tv', S.id, S.slug, s, e));
+      } catch {}
+      S.season = s;
+      S.episode = e;
+      if (seasonChanged) {
+        S.epList = [];
+        $('epBody').innerHTML = '<div class="sk-ep-row"></div><div class="sk-ep-row"></div><div class="sk-ep-row"></div>';
+        loadSeasonEpisodes(s);
+      }
+      applyWatchMeta();
+      updateBreadcrumb();
+      renderEpisodes();
+      renderNowMeta();
+      renderSeasons();
+      updateCommentsScope();
+      reloadComments();
+      // progress from here on is keyed to the episode actually playing
+      S.lastProgressAt = 0;
+    }
+
+    /* ── t300: parent-side fullscreen, anikoto-style (all six gates) ──────
+       Fullscreen attaches to the site's .player-shell wrapper — never to
+       content inside the gate document — so when the next episode starts
+       (site-driven with Auto Next ON, or inside the gate itself with Auto
+       Next OFF) the player never drops out of fullscreen. Browsers without
+       element fullscreen (iPhone Safari) get a fixed-position overlay. */
+    function fsShell() { return document.querySelector('.player-shell'); }
+    function fsIsOn() {
+      const el = fsShell();
+      return !!(document.fullscreenElement || document.webkitFullscreenElement) ||
+        !!(el && el.classList.contains('fs-fallback'));
+    }
+    function fsSyncChip() {
+      const btn = $('tgFullscreen');
+      if (!btn) return;
+      const ico = btn.querySelector('i');
+      if (ico) ico.className = 'fa-solid ' + (fsIsOn() ? 'fa-compress' : 'fa-expand');
+      btn.setAttribute('aria-pressed', fsIsOn() ? 'true' : 'false');
+    }
+    function fsEnter() {
+      const el = fsShell();
+      if (!el || fsIsOn()) return;
+      const api = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (api) {
+        try {
+          const r = api.call(el);
+          if (r && r.catch) r.catch(() => { el.classList.add('fs-fallback'); fsSyncChip(); });
+          try {
+            const so = screen.orientation;
+            if (so && so.lock) so.lock('landscape').catch(() => {});
+          } catch {}
+          fsSyncChip();
+          return;
+        } catch {}
+      }
+      el.classList.add('fs-fallback');
+      fsSyncChip();
+    }
+    function fsExit() {
+      const el = fsShell();
+      if (el) el.classList.remove('fs-fallback');
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const api = document.exitFullscreen || document.webkitExitFullscreen;
+        try {
+          const r = api.call(document);
+          if (r && r.catch) r.catch(() => {});
+        } catch {}
+      }
+      try {
+        const so = screen.orientation;
+        if (so && so.unlock) so.unlock();
+      } catch {}
+      fsSyncChip();
+    }
+    function fsToggle() { fsIsOn() ? fsExit() : fsEnter(); }
+    function keepFullscreenAcrossNav() {
+      // anikoto trick: before the iframe src swap, make sure the fullscreen
+      // element IS the player wrapper (navigation keeps it — anything else
+      // inside the gate document would be destroyed by the swap)
+      const el = fsShell();
+      const cur = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!el || !cur || cur === el) return;
+      const api = el.requestFullscreen || el.webkitRequestFullscreen;
+      try {
+        const r = api && api.call(el);
+        if (r && r.catch) r.catch(() => {});
+      } catch {}
+    }
+    function wireFullscreen() {
+      const btn = $('tgFullscreen');
+      if (btn) btn.addEventListener('click', fsToggle);
+      document.addEventListener('fullscreenchange', fsSyncChip);
+      document.addEventListener('webkitfullscreenchange', fsSyncChip);
+      document.addEventListener('keydown', (ev) => {
+        const t = ev.target;
+        if (t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable)) return;
+        if ((ev.key === 'f' || ev.key === 'F') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.repeat) {
+          ev.preventDefault();
+          fsToggle();
+        }
+      });
+      fsSyncChip();
+    }
+
+    /* ── t300: mobile section order — Top Ranking moves BELOW More Like
+       This on phones/tablets; desktop keeps the comments|ranking row ── */
+    function wireRankMobileMove() {
+      const rank = $('rankSide');
+      if (!rank || rank.dataset.rankMove) return;
+      rank.dataset.rankMove = '1';
+      const home = rank.parentElement; // .comments-inner (desktop row)
+      const grid = document.querySelector('.watch-grid');
+      const mq = window.matchMedia('(max-width: 1024px)');
+      const apply = () => {
+        if (mq.matches) {
+          if (grid && rank.parentElement !== grid) {
+            grid.appendChild(rank);
+            rank.classList.add('rank-side-mobile');
+          }
+        } else if (home && rank.parentElement !== home) {
+          home.appendChild(rank);
+          rank.classList.remove('rank-side-mobile');
+        }
+      };
+      apply();
+      if (mq.addEventListener) mq.addEventListener('change', apply);
+      else if (mq.addListener) mq.addListener(apply);
     }
 
     function onProgressTick() {
@@ -5410,6 +5657,8 @@ html, body { overflow-x: clip; }
       wireRules();
       wireReportModal();
       wirePageVisibility();
+      wireFullscreen();
+      wireRankMobileMove();
       wireGifLightbox();
       buildGateButtons();
       buildBatchSelect();
