@@ -1917,6 +1917,47 @@ html, body { overflow-x: clip; }
   </style>
 
   <script src="/aniumi-cache.js"></script>
+  <script>
+    // t300: watch-page scroll policy — fresh navigations start at the top
+    // (like info.html), but a RELOAD returns the user to the exact position
+    // they were on. The browser's own restoration fires before the late
+    // comments/MLT/episodes render, so the saved position is re-applied
+    // until the layout settles (or until the user scrolls somewhere else).
+    (function () {
+      var K = 'watch:scrollPos:' + location.pathname + location.search;
+      var navType = 'navigate';
+      try { navType = (performance.getEntriesByType('navigation')[0] || {}).type || 'navigate'; } catch {}
+      var isRestore = navType === 'reload' || navType === 'back_forward';
+      try {
+        var saved = isRestore ? parseInt(sessionStorage.getItem(K) || '0', 10) : 0;
+        if (!isRestore) { try { sessionStorage.removeItem(K); } catch {} }
+        if (saved > 0) {
+          var userTouched = false;
+          var stop = function () { userTouched = true; };
+          addEventListener('wheel', stop, { passive: true, once: true });
+          addEventListener('touchmove', stop, { passive: true, once: true });
+          addEventListener('keydown', stop, { passive: true, once: true });
+          var apply = function () { if (!userTouched) window.scrollTo(0, saved); };
+          var go = function () {
+            apply();
+            [250, 600, 1200, 2200, 3500].forEach(function (d) { setTimeout(apply, d); });
+          };
+          if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go);
+          else go();
+        }
+        var t = null;
+        addEventListener('scroll', function () {
+          if (t) clearTimeout(t);
+          t = setTimeout(function () {
+            try { sessionStorage.setItem(K, String(Math.round(window.scrollY))); } catch {}
+          }, 250);
+        }, { passive: true });
+        addEventListener('pagehide', function () {
+          try { sessionStorage.setItem(K, String(Math.round(window.scrollY))); } catch {}
+        });
+      } catch {}
+    })();
+  </script>
 </head>
 <body data-t289="1">
   <!-- Header/Footer injected by shared.js -->
