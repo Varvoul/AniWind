@@ -205,6 +205,14 @@ img { -webkit-user-drag: none; }
      row 2 = comments + Top Ranking sidebar (same top line), row 3 = MLT */
   .watch-grid > .comments-band { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; order: 4; }
   .watch-grid > .mlt-section { order: 5; }
+  /* t296 owner spec: on COMPUTERS the MLT row keeps the COMMENTS width —
+     its right edge lines up exactly under the comments block and the Top
+     Ranking sidebar column (above) stays empty, instead of spanning the
+     full row width like info.html's RFY. Uses the same vars as the
+     comments row (.rank-side = var(--detail-width), flex gap 18px) so the
+     two edges match at every desktop width; phones/tablets (<=1024px,
+     10-row auto-fill spec) are untouched. */
+  .watch-grid > .mlt-section .comments-inner { margin-right: calc(var(--detail-width) + 18px); }
   .comments-inner { align-items: flex-start; }   /* top-align ranking vs comments; mobile keeps stretch */
   /* basis 0% — the player col grows to fill the remaining row and can never
      wrap UNDER the episodes sidebar on narrow desktops (t291 live finding) */

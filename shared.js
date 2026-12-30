@@ -4111,7 +4111,7 @@
         // Login — no geo needed
         await supabase.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: window.location.origin }
+          options: { redirectTo: oauthReturnUrl() }
         });
       });
     document.getElementById('btnGoogleSignUp')?.addEventListener('click', async () => {
@@ -4120,7 +4120,7 @@
         try { localStorage.setItem('aniumi_pending_geo', JSON.stringify(geo)); } catch(e){}
         await supabase.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: window.location.origin }
+          options: { redirectTo: oauthReturnUrl() }
         });
       });
 
@@ -5874,11 +5874,39 @@
   };
 
   /* ═══════════════════════════════════════════════════════════
+     t296: GOOGLE OAUTH RETURN TARGET
+  ═══════════════════════════════════════════════════════════ */
+  /* After Google signs the user in, Supabase sends them back to redirectTo.
+     All three sign-in entry points (btnGoogleLogin, btnGoogleSignUp and
+     window.signInWithGoogle) used to pass window.location.origin — the SITE
+     BASE URL — so users always landed on the homepage instead of the page
+     they opened the auth pop-up on. This helper returns the CURRENT page
+     address (origin + path + ?query, e.g. /watch?id=..&type=..) with any
+     stale auth params from a previous attempt stripped, so a repeat
+     sign-in never accumulates ?code=..&error=.. fragments in the URL:
+       - Built ONLY from window.location → same-origin by construction;
+         no open-redirect surface. Supabase additionally validates
+         redirect_to against its allow-list (ruristream/**, kazeno/**).
+       - supabase-js v2 defaults apply: PKCE flow + detectSessionInUrl —
+         the code exchange runs in this same page's JS. Purely client-side:
+         zero extra Vercel function invocations, no /auth/callback route. */
+  function oauthReturnUrl() {
+    try {
+      const u = new URL(window.location.href);
+      ['code', 'error', 'error_description', 'error_code'].forEach(k => u.searchParams.delete(k));
+      const q = u.searchParams.toString();
+      return u.origin + u.pathname + (q ? '?' + q : '');
+    } catch (e) {
+      return window.location.origin + window.location.pathname + window.location.search;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
      GLOBAL EXPORTS
   ═══════════════════════════════════════════════════════════ */
   window.supabaseClient   = supabase;
   window.openLoginModal   = () => openModal(0);
-  window.signInWithGoogle = () => supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin } });
+  window.signInWithGoogle = () => supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: oauthReturnUrl() } });
   window.recordLogin      = recordLogin;
   window.persistAvatar    = persistAvatarPermanently;
   window.getUserGeo       = getUserGeo;
