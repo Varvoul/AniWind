@@ -284,14 +284,15 @@
 
   /* ════════════════════════════════════════════════════════════
      CONFIG
-     PRIMARY: /api/anilist-proxy (anilist-my-proxy) /api/schedule/all — AniList
-     airingSchedules with TRUE episode numbers + exact broadcast
-     instants (4h server TTL + 2h edge TTL). Times are rendered in
-     the visitor's LOCAL timezone.
+     PRIMARY: /api/anilist-proxy-ver (anilist-my-proxy-ver) /api/schedule/all —
+     AniList airingSchedules with TRUE episode numbers + exact broadcast
+     instants (4h server TTL + edge TTL). Times are rendered in
+     the visitor's LOCAL timezone. t295: this is the NEW -ver anime source;
+     the 1st-account original stays in the route's server-side failover chain.
    ════════════════════════════════════════════════════════════ */
-  var SCHEDULE_ALL = '/api/anilist-proxy/api/schedule/all'; // t227: site authed proxy (creds server-side; direct browser call 401s)
+  var SCHEDULE_ALL = '/api/anilist-proxy-ver/api/schedule/all'; // t295: NEW -ver anime source (site authed proxy, creds server-side; direct browser call 401s)
   // t129 fallback chain legs:
-  var SCHEDULE_DB_ALL = '/api/anilist-scraper/v4/schedule/all'; // t227: site authed proxy — Supabase-backed (own DB)
+  var SCHEDULE_DB_ALL = '/api/anilist-scraper-ver/v4/schedule/all'; // t295: NEW -ver scraper source — Supabase-backed (own DB)
   var JIKAN_SCHEDULE_BASE = '/api/jikan/schedule';                  // t227: site authed Jikan proxy (last resort, degraded)
   var TIMEOUT_MS = 15000;
   var JIKAN_DAY_TIMEOUT_MS = 20000;

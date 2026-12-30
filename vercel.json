@@ -129,12 +129,36 @@
       "destination": "/api/tmdb-proxy?alproxy_path=:path*"
     },
     {
+      "source": "/api/anilist-proxy-ver",
+      "destination": "/api/tmdb-proxy?doc=anilist-proxy-ver"
+    },
+    {
+      "source": "/api/anilist-proxy-ver/:path*",
+      "destination": "/api/tmdb-proxy?alproxy_ver_path=:path*"
+    },
+    {
       "source": "/api/anilist-scraper",
       "destination": "/api/tmdb-proxy?doc=anilist-scraper"
     },
     {
       "source": "/api/anilist-scraper/:path*",
       "destination": "/api/tmdb-proxy?alscraper_path=:path*"
+    },
+    {
+      "source": "/api/anilist-scraper-ver",
+      "destination": "/api/tmdb-proxy?doc=anilist-scraper-ver"
+    },
+    {
+      "source": "/api/anilist-scraper-ver/:path*",
+      "destination": "/api/tmdb-proxy?alscraper_ver_path=:path*"
+    },
+    {
+      "source": "/api/anilist-ver",
+      "destination": "/api/tmdb-proxy?doc=anilist-ver"
+    },
+    {
+      "source": "/api/anilist-ver/:path*",
+      "destination": "/api/tmdb-proxy?koto_ver_path=:path*"
     },
     {
       "source": "/api/jikan",

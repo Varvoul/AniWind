@@ -8,8 +8,11 @@
 // upstreams the automation uses, so a Neon outage no longer takes the
 // homepage down.
 //
-// Sources (all probed live 2026-10-15):
-//   anime  https://anilist-my-proxy.vercel.app/api/<name>   -> { data: [AniList media] }
+// Sources (t295 update: the anilist-my-proxy leg resolves to the NEW
+// anilist-my-proxy-ver deployment first via the server-side failover chain
+// in cf-worker-auth.js; the 1st-account original stays as a lower leg):
+//   anime  https://anilist-my-proxy-ver.vercel.app/api/<name>  -> { data: [AniList media] } (primary)
+//          fallback https://anilist-my-proxy.vercel.app/api/<name>
 //   anime  https://anikotoapi.site/recent-anime             -> { data: [anikoto items] }
 //          fallback https://anikoto.bionmovies47.workers.dev/recent-anime
 //   tmdb   https://t-umi.bionmovies47.workers.dev/<path>   -> raw TMDB page (proxy holds key)

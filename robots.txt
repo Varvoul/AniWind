@@ -1,0 +1,15 @@
+# t295 usage-safety (2026-12-30): the December Vercel Active-CPU pause was
+# aggravated by crawlers/bots hammering dynamic endpoints. Data API routes
+# have no reason to be indexed — keep crawl budget on real pages only.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# AI/scraper bots that crawl aggressively — page content is public, but keep
+# them off the dynamic API surface entirely.
+User-agent: GPTBot
+Disallow: /api/
+User-agent: ClaudeBot
+Disallow: /api/
+User-agent: Bytespider
+Disallow: /api/

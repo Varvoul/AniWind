@@ -1,0 +1,51 @@
+# t295 — auto-deploy the site to BOTH owner Vercel accounts on every push to
+# main, so both accounts serve the same codebase.
+#   3rd account (ruristream-3307 / project kazeno) — PRIMARY live site
+#   1st account (quanzhis-projects / project aniwind) — mirror; deploys fail
+#     with 402 while that account is usage-paused, so the job is
+#     continue-on-error and resumes automatically once the pause lifts.
+# Tokens live ONLY in GitHub repo secrets (server-side storage), never in
+# code. Deployment uses the REST upload path (no git metadata attached, so
+# Hobby-plan commit-author blocking does not apply).
+name: Deploy to Vercel (both accounts)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy-3rd-account:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN_3RD }}
+      VERCEL_PROJECT_NAME: kazeno
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to Vercel production (REST upload)
+        run: node .github/scripts/vercel-deploy.mjs
+
+  deploy-1st-account:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    continue-on-error: true # 402 while the 1st account is usage-paused
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN_1ST }}
+      VERCEL_PROJECT_NAME: aniwind
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to Vercel production (REST upload)
+        run: node .github/scripts/vercel-deploy.mjs

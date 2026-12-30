@@ -4795,9 +4795,9 @@ async function loadNewAniocean() {
          proxy leg answer first again — auto flip-back, no reload logic.
          Results are memoized per page load so sections share one fetch.
          ════════════════════════════════════════════════════════════════ */
-      const T130_CHAIN = { // t227: legs 1+2 go through the site's authed proxies (direct browser calls 401)
-        proxy:   '/api/anilist-proxy',
-        scraper: '/api/anilist-scraper',
+      const T130_CHAIN = { // t295: legs 1+2 point at the NEW -ver anime sources (2nd-account redeployments, live); the 1st-account projects stay in each route's server-side failover chain (cf-worker-auth.js) as automatic lower legs
+        proxy:   '/api/anilist-proxy-ver',
+        scraper: '/api/anilist-scraper-ver',
         ruri:    '/api/ruri',
       };
       const _t130Memo = {};   // chain-name → Promise<media[]>
@@ -4903,8 +4903,8 @@ async function loadNewAniocean() {
               try {
                 const list = await legs[i]();
                 if (list) {
-                  console.log(`[t130-chain] airing pool via leg ${i + 1} (${['anilist-my-proxy', 'anilist-scraper', 'ruri-anikoto'][i]}): ${list.length} items`);
-                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy', 'anilist-scraper', 'ruri-anikoto'][i]; });
+                  console.log(`[t130-chain] airing pool via leg ${i + 1} (${['anilist-my-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]}): ${list.length} items`);
+                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]; });
                   return list;
                 }
               } catch (e) { console.warn(`[t130-chain] airing leg ${i + 1} failed:`, e.message); }
@@ -4957,8 +4957,8 @@ async function loadNewAniocean() {
               try {
                 const list = await legs[i]();
                 if (list && list.length) {
-                  console.log(`[t130-chain] popular pool via leg ${i + 1} (${['anilist-my-proxy', 'anilist-scraper', 'ruri-anikoto'][i]}): ${list.length} items`);
-                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy', 'anilist-scraper', 'ruri-anikoto'][i]; });
+                  console.log(`[t130-chain] popular pool via leg ${i + 1} (${['anilist-my-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]}): ${list.length} items`);
+                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]; });
                   return list;
                 }
               } catch (e) { console.warn(`[t130-chain] popular leg ${i + 1} failed:`, e.message); }
@@ -4983,8 +4983,8 @@ async function loadNewAniocean() {
               try {
                 const list = await legs[i]();
                 if (list) {
-                  console.log(`[t130-chain] most-favourite pool via leg ${i + 1} (${['anilist-my-proxy', 'anilist-scraper', 'ruri-anikoto'][i]}): ${list.length} items`);
-                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy', 'anilist-scraper', 'ruri-anikoto'][i]; });
+                  console.log(`[t130-chain] most-favourite pool via leg ${i + 1} (${['anilist-my-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]}): ${list.length} items`);
+                  list.forEach(m => { if (m && typeof m === 'object') m._chain_source = m._chain_source || ['anilist-proxy-ver', 'anilist-scraper-ver', 'ruri-anikoto'][i]; });
                   return list;
                 }
               } catch (e) { console.warn(`[t130-chain] most-favourite leg ${i + 1} failed:`, e.message); }
@@ -9418,10 +9418,10 @@ titleEl.style.color = '#ffffff';
       // Configuration
       const JIKAN_SCHEDULE_BASE = '/api/jikan/schedule';
       // V5 PRIMARY: anilist-my-proxy schedule endpoint (AniList airingSchedules)
-      const SCHEDULE_PROXY_ALL = '/api/anilist-proxy/api/schedule/all'; // t227: site authed proxy
+      const SCHEDULE_PROXY_ALL = '/api/anilist-proxy-ver/api/schedule/all'; // t295: NEW -ver anime source (site authed proxy; 1st-account original stays in the route's server-side failover chain)
       // t129 FALLBACK1: Supabase-backed schedule endpoint (anilist-scraper project)
       // — identical data.Page.days shape, built from anikoto_data.anilist_full_cached
-      const SCHEDULE_DB_ALL = '/api/anilist-scraper/v4/schedule/all'; // t227: site authed proxy
+      const SCHEDULE_DB_ALL = '/api/anilist-scraper-ver/v4/schedule/all'; // t295: NEW -ver scraper source (site authed proxy; server-side chain keeps the 1st-account leg)
       const SCHEDULE_PROXY_TIMEOUT_MS = 15000;
       const ANILIST_FORMAT_LABELS = { TV_SHORT: 'TV Short', ONA: 'ONA', OVA: 'OVA', MOVIE: 'Movie', SPECIAL: 'Special', MUSIC: 'Music' };
       const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];

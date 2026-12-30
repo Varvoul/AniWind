@@ -547,9 +547,12 @@
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   Browse page — dynamic filter + catalog browser for ruristream.vercel.app
+   Browse page — dynamic filter + catalog browser
    Data: /api/browse (chain: ruri s-mal → ruri anikoto → anilist-my-proxy →
    anilist-scraper → self-hosted jikan | tmdb: t-umi → t-umi.zeraf)
+   t295: the anilist-my-proxy / anilist-scraper legs now resolve to the NEW
+   -ver deployments first (server-side failover chain in cf-worker-auth.js),
+   with the 1st-account originals kept as automatic lower legs.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';

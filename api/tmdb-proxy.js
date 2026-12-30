@@ -51,12 +51,52 @@ const CF_DISPATCH = [
   // authed upstreams directly (they 401 without server-side creds).
   { param: 'alproxy_path',           worker: 'anilist-my-proxy' },
   { param: 'alscraper_path',         worker: 'anilist-scraper' },
+  // t295: explicit -ver routes (new anime sources). Same worker keys — the
+  // chain helper in cf-worker-auth.js resolves -ver first, 1st-account second.
+  { param: 'alproxy_ver_path',       worker: 'anilist-my-proxy' },
+  { param: 'alscraper_ver_path',     worker: 'anilist-scraper' },
+  { param: 'koto_ver_path',          worker: 'anilist-koto-graphql' },
   // t289: TMDB watch page backend (comments/ratings/reports). The browser's
   // own Supabase JWT rides in the Authorization header and is forwarded so
   // the worker can verify the user server-side; responses are always no-store
   // (per-user data must never land in a shared edge cache).
   { param: 'watch_path',             worker: 'ruri-watch' },
 ];
+
+// ── t295 USAGE-SAFETY: edge-cache policy per dispatch worker ──
+// Root cause of the 2026-12 Fluid Active-CPU pause: every dispatch request
+// woke a serverless function AND the upstream, because proxied responses
+// carried only `max-age` (browser-only) — Vercel's edge never cached them
+// (`s-maxage` is required for function responses to be edge-cached).
+// Under real traffic (up to ~70k function invocations/day) the Hobby-plan
+// 4h/month Active CPU budget burned out and the account paused.
+//
+// Fix: GET requests that return a 2xx from these PUBLIC upstreams get a real
+// edge window (s-maxage + stale-while-revalidate + stale-if-error), so repeat
+// requests are answered by the CDN without waking any function. Per-user
+// routes (ruri-watch) and per-visitor geo (ipapi) stay no-store.
+const DISPATCH_CACHE_TTL_SECONDS = {
+  'ruri':                  120,  // anime content mirror — short window, data refreshes often
+  'anikoto':               120,
+  'supabase-search-proxy': 60,
+  'anilist-my-proxy':      300,  // anime metadata endpoints carry their own 4h server cache
+  'anilist-scraper':       300,
+  'anilist-koto-graphql':  60,
+  'ipapi-proxy':           0,    // per-visitor geo — never shared
+  'ruri-watch':            0,    // per-user comments/ratings — never shared
+};
+
+function setDispatchCacheHeaders(res, worker, method, upstreamStatus) {
+  const ttl = DISPATCH_CACHE_TTL_SECONDS[worker] || 0;
+  const cacheable = method === 'GET' && upstreamStatus >= 200 && upstreamStatus < 300 && ttl > 0;
+  if (!cacheable) {
+    res.setHeader('Cache-Control', 'no-store');
+    return;
+  }
+  const cc = `public, s-maxage=${ttl}, stale-while-revalidate=86400, stale-if-error=604800`;
+  res.setHeader('Cache-Control', cc);
+  res.setHeader('Vercel-CDN-Cache-Control', `public, s-maxage=${ttl}, stale-if-error=604800`);
+}
 
 export default async function handler(req, res) {
   // ── Jikan proxy (Render) — checked FIRST to avoid interference from
@@ -82,7 +122,12 @@ export default async function handler(req, res) {
       });
       const jbody = await upstream.text();
       const jct = upstream.headers.get('Content-Type') || 'application/json';
-      const jcc = upstream.headers.get('Cache-Control') || 'public, max-age=300';
+      // t295: edge-cacheable only on 2xx GETs — mirror the dispatch policy so
+      // hot jikan paths stop waking this function on every request.
+      const jccOk = req.method === 'GET' && upstream.status >= 200 && upstream.status < 300;
+      const jcc = jccOk
+        ? `public, s-maxage=300, stale-while-revalidate=86400, stale-if-error=604800`
+        : 'no-store';
       res.setHeader('Content-Type', jct);
       res.setHeader('Cache-Control', jcc);
       res.setHeader('Access-Control-Allow-Origin', '*');
@@ -145,9 +190,11 @@ export default async function handler(req, res) {
         const body = await upstream.text();
         const ct = upstream.headers.get('Content-Type') || 'application/json';
         res.setHeader('Content-Type', ct);
-        res.setHeader('Cache-Control', isWatch
-          ? 'no-store'
-          : (upstream.headers.get('Cache-Control') || 'public, max-age=60'));
+        // t295: uniform edge-cache policy — 2xx GETs of public upstreams get a
+        // real s-maxage window; per-user (ruri-watch), per-visitor (ipapi),
+        // non-GET and non-2xx responses stay no-store (a cached 404/502 would
+        // poison the edge for the whole TTL window).
+        setDispatchCacheHeaders(res, worker, req.method, upstream.status);
         res.setHeader('Access-Control-Allow-Origin', '*');
         return res.status(upstream.status).send(body);
       } catch (e) {
@@ -192,7 +239,12 @@ export default async function handler(req, res) {
       const upstream = await tumiFetch(path, { qs, signal: AbortSignal.timeout(15000) });
       const body = await upstream.text();
       const ct = upstream.headers.get('Content-Type') || 'application/json';
-      const cc = upstream.headers.get('Cache-Control') || 'public, max-age=300';
+      // t295: 2xx GET responses get a true edge window (s-maxage) instead of
+      // the browser-only max-age fallback that never engaged Vercel's CDN.
+      const tccOk = req.method === 'GET' && upstream.status >= 200 && upstream.status < 300;
+      const cc = tccOk
+        ? `public, s-maxage=300, stale-while-revalidate=86400, stale-if-error=604800`
+        : 'no-store';
       res.setHeader('Content-Type', ct);
       res.setHeader('Cache-Control', cc);
       res.setHeader('Access-Control-Allow-Origin', '*');
