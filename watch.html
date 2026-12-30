@@ -2023,7 +2023,7 @@ html, body { overflow-x: clip; }
             <button class="tg-action" id="btnPrevEp" type="button"><i class="fa-solid fa-backward-step"></i> Prev</button>
             <button class="tg-action" id="btnNextEp" type="button"><i class="fa-solid fa-forward-step"></i> Next</button>
             <!-- t300: parent-side fullscreen — episode changes never drop it -->
-            <button class="tg-action" id="tgFullscreen" type="button" aria-pressed="false"><i class="fa-solid fa-expand"></i> <span>Fullscreen</span></button>
+            <button class="tg-action show" id="tgFullscreen" type="button" aria-pressed="false"><i class="fa-solid fa-expand"></i> <span>Fullscreen</span></button>
           </div>
           <div class="pc-right">
             <button class="btn-report" id="reportBtn" type="button"><i class="fa-regular fa-flag"></i><span> Report</span></button>
@@ -3196,7 +3196,10 @@ html, body { overflow-x: clip; }
     }
     function wireFullscreen() {
       const btn = $('tgFullscreen');
-      if (btn) btn.addEventListener('click', fsToggle);
+      if (btn) {
+        btn.classList.add('show'); // fullscreen applies to movies as well as TV
+        btn.addEventListener('click', fsToggle);
+      }
       document.addEventListener('fullscreenchange', fsSyncChip);
       document.addEventListener('webkitfullscreenchange', fsSyncChip);
       document.addEventListener('keydown', (ev) => {
