@@ -12,10 +12,16 @@ if (!TOKEN || !PROJECT) {
   console.error("VERCEL_TOKEN / VERCEL_PROJECT_NAME missing"); process.exit(1);
 }
 const ROOT = process.cwd();
+// t295: the REST upload body is capped at 10MB. `probe/` (old verification
+// screenshots) and `data/` (crawled animethemes archive — api/_lib/
+// animethemes.js reads it from raw.githubusercontent.com at runtime, never
+// from disk) are NOT served by the deployment, so they are skipped here.
+// They stay in the git repo untouched.
+const EXCLUDE_DIRS = new Set([".git", "node_modules", ".vercel", "probe", "data"]);
 const files = [];
 (function walk(d) {
   for (const e of readdirSync(d, { withFileTypes: true })) {
-    if ([".git", "node_modules", ".vercel"].includes(e.name)) continue;
+    if (EXCLUDE_DIRS.has(e.name)) continue;
     const p = join(d, e.name);
     if (statSync(p).isDirectory()) walk(p);
     else files.push({
