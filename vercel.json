@@ -281,6 +281,30 @@
       "destination": "/info.html"
     },
     {
+      "source": "/watch/tv/:id/season/:season/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
+      "source": "/watch/tv/:id/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
+      "source": "/watch/tv/:id/:slug/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
+      "source": "/watch/movie/:id/season/:season/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
+      "source": "/watch/movie/:id/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
+      "source": "/watch/movie/:id/:slug/episode/:ep",
+      "destination": "/watch.html"
+    },
+    {
       "source": "/watch/anime/:id",
       "destination": "/watch.html"
     },
